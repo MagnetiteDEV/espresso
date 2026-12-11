@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#000000;--dim:rgba(255,255,255,.66);--border:rgba(255,255,255,.14)}
+:root{color-scheme:dark;--bg:#000000;--dim:rgba(255,255,255,.66);--border:rgba(255,255,255,.14);--accent:linear-gradient(135deg,hsl(214,95%,66%),hsl(226,80%,50%));--accent-solid:hsl(218,92%,58%)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000000}
 body{font-family:Vazirmatn,Inter,system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;min-height:100vh}
@@ -59,13 +59,15 @@ main{padding:16px 0 150px}
  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -14px 22px rgba(0,0,0,.34),inset 12px 0 20px rgba(255,255,255,.06),inset -10px 0 18px rgba(255,255,255,.10),0 16px 32px rgba(0,0,0,.55);
  transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 button.node-wrap:active .node-glass{transform:scale(.92)}
+.node-locked .node-plate{opacity:.82;filter:saturate(.88)}
+.node-locked .node-glass{background:linear-gradient(102deg,rgba(7,7,9,.97) 0%,rgba(10,10,13,.95) 34%,rgba(12,12,15,.64) 57%,rgba(255,255,255,.05) 84%),var(--plate)}
 .node-done .node-glass{background:linear-gradient(102deg,rgba(7,7,9,.97) 0%,rgba(10,10,13,.90) 34%,rgba(12,12,15,.38) 57%,rgba(255,255,255,.14) 84%),var(--plate)}
 @keyframes glowpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
 .node-current .node-glass{animation:glowpulse 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.node-current .node-glass{animation:none}.glass-btn,.node-glass{transition:none}}
 .progress-row{margin-top:12px;display:flex;align-items:center;gap:12px}
 .progress-track{flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
-.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,hsl(214,95%,66%),hsl(226,80%,50%));box-shadow:inset 0 1px 0 rgba(255,255,255,.55);transition:width .5s cubic-bezier(.34,1.3,.64,1)}
+.progress-fill{height:100%;border-radius:999px;background:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);transition:width .5s cubic-bezier(.34,1.3,.64,1)}
 .pct{font-family:Inter,sans-serif;font-size:18px;font-weight:700}
 .learned{margin-top:4px;font-size:14px;color:rgba(255,255,255,.85)}
 .lesson-actions{margin-top:12px;display:flex;gap:8px}
@@ -80,7 +82,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 16px calc
  border:1px solid rgba(255,255,255,.15);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -18px 30px rgba(0,0,0,.32),0 18px 40px rgba(0,0,0,.55)}
 .nav-btn{position:relative;width:56px;height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:18px;color:#fff}
-.nav-btn.sel{background:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.30),0 8px 20px rgba(0,0,0,.5)}
+.nav-btn.sel{background:linear-gradient(135deg,rgba(10,10,13,.52),rgba(10,10,13,.30)),var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.30),0 8px 20px rgba(0,0,0,.5)}
 .flip{perspective:1200px}
 .flip-inner{transition:transform .55s cubic-bezier(.34,1.3,.64,1);transform-style:preserve-3d;position:relative;height:380px}
 .flip.flipped .flip-inner{transform:rotateY(180deg)}
@@ -94,9 +96,9 @@ input[type=range].glass-range{-webkit-appearance:none;appearance:none;width:100%
  background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.22);
  box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 input[type=range].glass-range::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;
- background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.45));border:1px solid rgba(255,255,255,.8);
+ background:var(--accent);border:2px solid rgba(255,255,255,.9);
  box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 #fff;cursor:pointer}
-input[type=range].glass-range::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.8);border:1px solid #fff}
+input[type=range].glass-range::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--accent-solid);border:2px solid #fff}
 .folder{position:relative;height:150px;text-align:start;width:100%}
 .folder-back{position:absolute;inset:18px 0 0 0;border-radius:18px;box-shadow:0 16px 32px rgba(0,0,0,.55)}
 .folder-tab{position:absolute;top:6px;inset-inline-start:14px;padding:3px 14px;border-radius:12px 12px 0 0;font-size:13px;font-weight:700;color:#fff;z-index:1}
@@ -129,6 +131,11 @@ input[type=range].glass-range::-moz-range-thumb{width:34px;height:34px;border-ra
 .opt{display:block;width:100%;border-radius:22px;padding:16px;text-align:start}
 .opt:disabled{cursor:default}
 .dot{height:10px;border-radius:999px;transition:all .3s}
+.theme-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0;margin-top:12px}
+.theme-dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .16s cubic-bezier(.34,1.56,.64,1)}
+.theme-dot:active{transform:scale(.9)}
+.theme-dot .sw{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.28),0 8px 18px rgba(0,0,0,.5)}
+.theme-dot.sel .sw{box-shadow:0 0 0 2px #000,0 0 0 4.5px #fff,inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.28),0 8px 18px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
@@ -139,10 +146,27 @@ const DATA = {"lessons":[{"n":1,"title":"Primi contatti","fa":"اولین تما
 <script>
 "use strict";
 const LESSONS = DATA.lessons, WORDS = DATA.words, GRAMMAR = DATA.grammar;
-const BLUE = "linear-gradient(135deg,hsl(214,95%,66%),hsl(226,80%,50%))";
-const INDIGO = "linear-gradient(135deg,hsl(236,90%,72%),hsl(246,64%,54%))";
+/* GlassIcons palette, cycled across the path nodes */
+const PALETTE = [
+ { id:"blue",   fa:"آبی",        solid:"hsl(218,92%,58%)", grad:"linear-gradient(135deg,hsl(214,95%,66%),hsl(226,80%,50%))" },
+ { id:"indigo", fa:"نیلی",       solid:"hsl(241,78%,64%)", grad:"linear-gradient(135deg,hsl(236,90%,72%),hsl(246,64%,54%))" },
+ { id:"purple", fa:"بنفش",       solid:"hsl(269,76%,62%)", grad:"linear-gradient(135deg,hsl(276,84%,70%),hsl(262,66%,52%))" },
+ { id:"red",    fa:"قرمز",       solid:"hsl(348,88%,60%)", grad:"linear-gradient(135deg,hsl(354,95%,68%),hsl(342,80%,52%))" },
+ { id:"orange", fa:"نارنجی",     solid:"hsl(29,96%,56%)",  grad:"linear-gradient(135deg,hsl(38,100%,62%),hsl(20,94%,54%))" },
+ { id:"teal",   fa:"سبزآبی",     solid:"hsl(190,82%,47%)", grad:"linear-gradient(135deg,hsl(184,80%,56%),hsl(196,84%,40%))" },
+ { id:"pink",   fa:"صورتی",      solid:"hsl(320,82%,64%)", grad:"linear-gradient(135deg,hsl(326,92%,74%),hsl(314,70%,54%))" }
+];
 const GREY = "linear-gradient(135deg,hsl(250,6%,46%),hsl(250,8%,22%))";
-const PLATES = [BLUE, INDIGO, BLUE, INDIGO, BLUE, INDIGO, BLUE, INDIGO, BLUE, GREY];
+const THEME_KEY = "espresso-theme-v1";
+let themeId = "blue";
+try { const t = localStorage.getItem(THEME_KEY); if (PALETTE.some(c => c.id === t)) themeId = t; } catch(e) {}
+const accentIdx = () => Math.max(0, PALETTE.findIndex(c => c.id === themeId));
+const accent = () => PALETTE[accentIdx()];
+function applyAccent() {
+  document.documentElement.style.setProperty("--accent", accent().grad);
+  document.documentElement.style.setProperty("--accent-solid", accent().solid);
+}
+applyAccent();
 const faNum = n => Number(n).toLocaleString("fa-IR");
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -214,6 +238,31 @@ function markWord(id, status) {
   save();
 }
 
+/* ---- node colours: palette cycles node by node, anchored so the
+   current node (and its lesson-card icon) wear the chosen accent ---- */
+const chunkCount = lesson => Math.ceil(WORDS.filter(w => w.lesson === lesson.n).length / 10);
+function currentPos() {
+  const known = knownSet();
+  let g = 0;
+  for (let li = 0; li < LESSONS.length; li++) {
+    const words = WORDS.filter(w => w.lesson === LESSONS[li].n);
+    for (let i = 0; i < words.length; i += 10) {
+      if (words.slice(i, i + 10).some(w => !known.has(w.id))) return { lesson: li, global: g };
+      g++;
+    }
+  }
+  return { lesson: -1, global: 0 };
+}
+const colorForGlobal = (g, cur) =>
+  PALETTE[((accentIdx() + g - cur.global) % PALETTE.length + PALETTE.length) % PALETTE.length];
+function lessonColor(li, cur) {
+  if (li === cur.lesson) return accent();
+  let g = 0;
+  for (let i = 0; i < li; i++) g += chunkCount(LESSONS[i]);
+  return colorForGlobal(g, cur);
+}
+const nextColor = entry => PALETTE[(PALETTE.indexOf(entry) + 1) % PALETTE.length];
+
 /* ---- female Italian TTS ---- */
 let cachedVoice = null;
 function pickVoice() {
@@ -251,7 +300,7 @@ let confirmReset = false;
 
 const progressBar = (pct, label) =>
  '<div class="progress-track" role="progressbar" aria-label="' + esc(label) + '" aria-valuenow="' + Math.round(pct) + '" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:' + Math.min(100, Math.max(0, pct)) + '%"></div></div>';
-const tinted = plate => 'style="background-image:linear-gradient(120deg,rgba(14,14,17,.92),rgba(14,14,17,.80)),' + plate + '"';
+const tinted = plate => 'style="background-image:linear-gradient(120deg,rgba(14,14,17,.74),rgba(14,14,17,.52)),' + plate + '"';
 const nodeHtml = (plate, iconName, cls, size) =>
  '<span class="node-wrap ' + (cls||"") + '" style="--plate:' + plate + '" aria-hidden="true"><span class="node-plate" style="background:' + plate + '"></span><span class="node-glass">' + icon(iconName, size||34) + '</span></span>';
 
@@ -277,6 +326,8 @@ function pathHtml() {
   const known = knownSet();
   const offsets = [0,-58,-88,-58,0,58,88,58];
   let currentFound = false;
+  const cur = currentPos();
+  let globalIdx = 0;
   let h = '<div class="course-head"><p class="t it">' + icon("coffee",21,2) + ' Nuovo Espresso 1 · A1</p>' +
           '<p class="s pair">' + faNum(WORDS.length) + ' لغت · ' + faNum(LESSONS.length) + ' درس</p></div>';
   LESSONS.forEach((lesson, li) => {
@@ -290,24 +341,24 @@ function pathHtml() {
         '<p class="lesson-no">درس ' + faNum(lesson.n) + '</p>' +
         '<h2 class="it lesson-title">' + esc(lesson.title) + '</h2>' +
         '<p class="lesson-fa">' + esc(lesson.fa) + '</p></div>' +
-        nodeHtml(PLATES[li], LESSON_ICONS[li] || "star", "", 36) +
+        nodeHtml(lessonColor(li, cur).grad, LESSON_ICONS[li] || "star", "", 36) +
       '</div>' +
       '<div class="progress-row">' + progressBar(pct, "پیشرفت درس " + lesson.n) + '<b class="pct">' + Math.round(pct) + '%</b></div>' +
       '<p class="learned">' + faNum(done) + ' از ' + faNum(words.length) + ' لغت یاد گرفته شده</p>' +
       '<div class="lesson-actions">' +
-        '<button type="button" class="glass glass-btn" data-act="grammar" data-lesson="' + lesson.n + '">' + icon("grad",21) + ' گرامر درس</button>' +
-        '<button type="button" class="glass glass-btn" data-act="words" data-lesson="' + lesson.n + '">' + icon("book",21) + ' فهرست لغات</button>' +
+        '<button type="button" class="glass glass-btn" ' + tinted(lessonColor(li, cur).grad) + ' data-act="grammar" data-lesson="' + lesson.n + '">' + icon("grad",21) + ' گرامر درس</button>' +
+        '<button type="button" class="glass glass-btn" ' + tinted(nextColor(lessonColor(li, cur)).grad) + ' data-act="words" data-lesson="' + lesson.n + '">' + icon("book",21) + ' فهرست لغات</button>' +
       '</div></div><div class="path">';
     chunks.forEach((chunk, ci) => {
       const cDone = chunk.filter(w => known.has(w.id)).length;
       const complete = cDone === chunk.length;
       const isCurrent = !complete && !currentFound;
       if (isCurrent) currentFound = true;
-      const plate = complete ? BLUE : isCurrent ? INDIGO : GREY;
+      const plate = colorForGlobal(globalIdx++, cur).grad;
       const ic = complete ? "check" : isCurrent ? "star" : "lock";
-      const cls = complete ? "node-done" : isCurrent ? "node-current" : "";
+      const cls = complete ? "node-done" : isCurrent ? "node-current" : "node-locked";
       h += '<div class="path-node" style="transform:translateX(' + offsets[ci % offsets.length] + 'px)">' +
-        (isCurrent ? '<span class="glass-soft start-pill">شروع کن</span>' : '') +
+        (isCurrent ? '<span class="glass start-pill" ' + tinted(accent().grad) + '>شروع کن</span>' : '') +
         '<button type="button" class="node-wrap ' + cls + '" style="--plate:' + plate + '" data-act="chunk" data-lesson="' + lesson.n + '" data-chunk="' + ci + '" aria-label="درس ' + lesson.n + ' بخش ' + (ci+1) + '، ' + cDone + ' از ' + chunk.length + ' لغت">' +
           '<span class="node-plate" style="background:' + plate + '" aria-hidden="true"></span><span class="node-glass">' + icon(ic,34) + '</span></button>' +
         '<span class="node-label">' + cDone + '/' + chunk.length + '</span></div>';
@@ -321,9 +372,9 @@ function flashHtml() {
   const words = session.words;
   if (flash.finished || !words[flash.idx]) {
     return '<div class="glass card" style="text-align:center">' +
-      '<span style="margin:0 auto 16px;display:flex;width:80px;height:80px;align-items:center;justify-content:center;border-radius:26px;background:' + BLUE + '">' + icon("trophy",40,1.7) + '</span>' +
+      '<span style="margin:0 auto 16px;display:flex;width:80px;height:80px;align-items:center;justify-content:center;border-radius:26px;background:' + accent().grad + '">' + icon("trophy",40,1.7) + '</span>' +
       '<h2 class="headword">آفرین! بخش تمام شد</h2><p class="pair muted" style="margin-top:8px">' + esc(session.title) + '</p>' +
-      '<button type="button" class="glass glass-btn big-btn" style="margin-top:24px" data-act="close-session">برگشت به مسیر</button>' +
+      '<button type="button" class="glass glass-btn big-btn" style="margin-top:24px" ' + tinted(accent().grad) + ' data-act="close-session">برگشت به مسیر</button>' +
       '<button type="button" class="glass-btn" style="margin-top:12px;height:48px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:20px;font-size:16px;font-weight:600;color:rgba(255,255,255,.9)" data-act="restart-session">' + icon("rotate",19) + ' دوباره تمرین کن</button></div>';
   }
   const w = words[flash.idx];
@@ -347,7 +398,7 @@ function flashHtml() {
     '<div style="margin-top:20px;display:flex;gap:12px">' +
       '<button type="button" class="glass glass-btn" style="height:64px;flex:1;border-radius:22px;font-size:18px;font-weight:700" ' + tinted(GREY) + ' data-act="mark" data-status="review" aria-label="هنوز بلد نیستم">هنوز نه</button>' +
       '<button type="button" class="glass glass-btn" style="height:64px;width:64px;display:flex;align-items:center;justify-content:center;border-radius:22px" data-act="speak" data-text="' + esc(w.it) + '" aria-label="تلفظ لغت">' + icon("volume",27) + '</button>' +
-      '<button type="button" class="glass glass-btn" style="height:64px;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:22px;font-size:18px;font-weight:700" ' + tinted(BLUE) + ' data-act="mark" data-status="known" aria-label="بلدم">' + icon("check",23) + ' بلدم</button>' +
+      '<button type="button" class="glass glass-btn" style="height:64px;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:22px;font-size:18px;font-weight:700" ' + tinted(accent().grad) + ' data-act="mark" data-status="known" aria-label="بلدم">' + icon("check",23) + ' بلدم</button>' +
     '</div>';
 }
 
@@ -363,9 +414,9 @@ function wordsHtml() {
     '<div class="chips snap-row" role="tablist" aria-label="فیلتر درس">' +
     [0].concat(LESSONS.map(l => l.n)).map(n =>
       '<button type="button" role="tab" aria-selected="' + (wordsLesson===n) + '" class="glass glass-btn" data-act="words-lesson" data-lesson="' + n + '"' +
-      (wordsLesson===n ? ' ' + tinted(PLATES[n % PLATES.length]) : '') + '>' + (n===0 ? "همه" : "درس " + faNum(n)) + '</button>').join("") + '</div>' +
+      (wordsLesson===n ? ' ' + tinted(n===0 ? accent().grad : lessonColor(n-1, currentPos()).grad) : '') + '>' + (n===0 ? "همه" : "درس " + faNum(n)) + '</button>').join("") + '</div>' +
     '<p style="margin-top:12px;font-size:15px;color:rgba(255,255,255,.8)">' + faNum(filtered.length) + ' لغت</p>';
-  if (filtered.length) h += '<button type="button" class="glass glass-btn" style="margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:20px;padding:14px;font-size:17px;font-weight:700" ' + tinted(INDIGO) + ' data-act="random-study">' + icon("shuffle",20) + ' تمرین تصادفی ۱۵ لغت</button>';
+  if (filtered.length) h += '<button type="button" class="glass glass-btn" style="margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:20px;padding:14px;font-size:17px;font-weight:700" ' + tinted(accent().grad) + ' data-act="random-study">' + icon("shuffle",20) + ' تمرین تصادفی ۱۵ لغت</button>';
   h += '<ul class="word-list">' + visible.map(w =>
     '<li class="glass-soft word-item"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div style="min-width:0">' +
     '<p class="it pair" style="font-weight:700">' + esc(w.it) + '</p><p class="pair">' + esc(w.fa) + '</p>' +
@@ -373,7 +424,7 @@ function wordsHtml() {
     '<div style="display:flex;flex-shrink:0;gap:8px">' +
     '<button type="button" class="glass glass-btn icon-btn" data-act="speak" data-text="' + esc(w.it) + '" aria-label="تلفظ ' + esc(w.it) + '">' + icon("volume",20) + '</button>' +
     '<button type="button" class="glass glass-btn icon-btn" data-act="toggle-known" data-id="' + w.id + '" aria-pressed="' + known.has(w.id) + '" aria-label="' + (known.has(w.id) ? "حذف " + esc(w.it) + " از بلدها" : "علامت بلدم برای " + esc(w.it)) + '"' +
-    (known.has(w.id) ? ' ' + tinted(BLUE) : review.has(w.id) ? ' ' + tinted(GREY) : '') + '>' + icon("check",20) + '</button></div></div>' +
+    (known.has(w.id) ? ' ' + tinted(accent().grad) : review.has(w.id) ? ' ' + tinted(GREY) : '') + '>' + icon("check",20) + '</button></div></div>' +
     (w.ex ? '<p style="margin-top:8px;color:rgba(255,255,255,.85)"><span class="it pair">' + esc(w.ex) + '</span><br><span class="pair">' + esc(w.exFa) + '</span></p>' : '') +
     '</li>').join("") + '</ul>';
   if (!filtered.length) h += '<p class="glass pair" style="margin-top:16px;border-radius:24px;padding:24px;text-align:center">لغتی پیدا نشد.</p>';
@@ -384,13 +435,14 @@ function wordsHtml() {
 
 function grammarFoldersHtml() {
   const known = knownSet();
+  const cur = currentPos();
   let h = '<h2 class="headword">آموزش گرامر</h2><p class="pair muted" style="margin-bottom:20px">پوشهٔ هر درس را لمس کن تا کارت‌های اسلایدی گرامرش باز شود.</p><div class="grid2">';
   LESSONS.forEach((lesson, li) => {
     const words = WORDS.filter(w => w.lesson === lesson.n);
     const pct = Math.round(words.filter(w => known.has(w.id)).length / words.length * 100);
     h += '<button type="button" class="folder" data-act="grammar" data-lesson="' + lesson.n + '" aria-label="پوشه گرامر درس ' + lesson.n + ' ' + esc(lesson.title) + '">' +
-      '<span class="folder-back" style="background:' + PLATES[li] + '" aria-hidden="true"></span>' +
-      '<span class="folder-tab" style="background:' + PLATES[li] + '">درس ' + faNum(lesson.n) + '</span>' +
+      '<span class="folder-back" style="background:' + lessonColor(li, cur).grad + '" aria-hidden="true"></span>' +
+      '<span class="folder-tab" style="background:' + lessonColor(li, cur).grad + '">درس ' + faNum(lesson.n) + '</span>' +
       '<span class="folder-paper" aria-hidden="true"><span class="paper-line" style="width:75%"></span><span class="paper-line l2" style="width:50%"></span><span class="paper-line l2" style="width:66%"></span></span>' +
       '<span class="folder-front"><span class="it" style="display:block;font-size:16px;font-weight:700;line-height:1.4">' + esc(lesson.title) + '</span>' +
       '<span style="display:block;font-size:15px;color:rgba(255,255,255,.9)">' + esc(lesson.fa) + ' · ' + faNum((GRAMMAR[lesson.n]||[]).length) + ' کارت</span>' +
@@ -424,7 +476,7 @@ function grammarSlidesHtml() {
   h += '</div><div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between">' +
     '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx===0 ? ";opacity:.4" : "") + '" data-act="slide-prev" aria-label="کارت قبلی"' + (slideIdx===0 ? " disabled" : "") + '>' + icon("chevR",20) + ' قبلی</button>' +
     '<div style="display:flex;gap:6px" aria-hidden="true">' + slides.map((_, i) =>
-      '<span class="dot" style="width:' + (i===slideIdx ? 22 : 10) + 'px;background:' + (i===slideIdx ? "#fff" : "rgba(255,255,255,.4)") + '"></span>').join("") + '</div>' +
+      '<span class="dot" style="width:' + (i===slideIdx ? 22 : 10) + 'px;background:' + (i===slideIdx ? accent().solid : "rgba(255,255,255,.4)") + '"></span>').join("") + '</div>' +
     '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx>=slides.length-1 ? ";opacity:.4" : "") + '" data-act="slide-next" aria-label="کارت بعدی"' + (slideIdx>=slides.length-1 ? " disabled" : "") + '>بعدی ' + icon("chevL",20) + '</button></div>';
   return h;
 }
@@ -443,13 +495,13 @@ function quizHtml() {
   let h = '<h2 class="headword" style="margin-bottom:12px">آزمون لغت</h2><div class="chips snap-row" style="margin-top:0" aria-label="انتخاب درس آزمون">' +
     [0].concat(LESSONS.map(l => l.n)).map(n =>
       '<button type="button" aria-pressed="' + (quiz.lesson===n) + '" class="glass glass-btn" data-act="quiz-lesson" data-lesson="' + n + '"' +
-      (quiz.lesson===n ? ' ' + tinted(PLATES[n % PLATES.length]) : '') + '>' + (n===0 ? "همه" : "درس " + faNum(n)) + '</button>').join("") + '</div>';
+      (quiz.lesson===n ? ' ' + tinted(n===0 ? accent().grad : lessonColor(n-1, currentPos()).grad) : '') + '>' + (n===0 ? "همه" : "درس " + faNum(n)) + '</button>').join("") + '</div>';
   const q = quiz.questions[quiz.idx];
   if (!q) {
     return h + '<div class="glass card" style="margin-top:20px;text-align:center">' +
       '<span style="display:flex;justify-content:center">' + icon("trophy",44,1.7) + '</span>' +
       '<h3 class="headword" style="margin-top:12px">نتیجه: ' + faNum(quiz.score) + ' از ' + faNum(quiz.questions.length) + '</h3>' +
-      '<button type="button" class="glass glass-btn big-btn" style="margin-top:20px" data-act="quiz-restart">آزمون تازه</button></div>';
+      '<button type="button" class="glass glass-btn big-btn" style="margin-top:20px" ' + tinted(accent().grad) + ' data-act="quiz-restart">آزمون تازه</button></div>';
   }
   h += '<div style="margin-top:20px"><div class="row" style="margin-bottom:16px">' +
     progressBar(quiz.idx / quiz.questions.length * 100, "پیشرفت آزمون") +
@@ -461,7 +513,7 @@ function quizHtml() {
     q.options.map(o => {
       const label = q.reverse ? o.it : o.fa;
       const isRight = o.id === q.w.id, isPicked = quiz.picked === o.id;
-      const style = quiz.picked && isRight ? tinted(BLUE) : quiz.picked && isPicked ? tinted(GREY) : "";
+      const style = quiz.picked && isRight ? tinted(accent().grad) : quiz.picked && isPicked ? tinted(GREY) : "";
       return '<button type="button" class="glass glass-btn opt ' + (q.reverse ? "it pair" : "pair") + '" style="' + (q.reverse ? "font-weight:600;" : "") + '" ' + style +
         ' data-act="quiz-pick" data-id="' + o.id + '" aria-label="گزینه ' + esc(label) + '"' + (quiz.picked ? " disabled" : "") + '>' + esc(label) + '</button>';
     }).join("") + '</div>';
@@ -469,7 +521,7 @@ function quizHtml() {
     h += '<div class="glass-soft" style="margin-top:16px;border-radius:24px;padding:16px;text-align:center" role="status">' +
       '<p class="pair" style="font-weight:700">' + (quiz.picked === q.w.id ? "درست است! آفرین" : "پاسخ درست: " + esc(q.reverse ? q.w.it : q.w.fa)) + '</p>' +
       (q.w.ex ? '<p style="margin-top:4px"><span class="it pair">' + esc(q.w.ex) + '</span><br><span class="pair" style="color:rgba(255,255,255,.9)">' + esc(q.w.exFa) + '</span></p>' : '') +
-      '<button type="button" class="glass glass-btn" style="margin-top:16px;width:100%;border-radius:18px;padding:12px;font-size:17px;font-weight:700" data-act="quiz-next">سؤال بعدی</button></div>';
+      '<button type="button" class="glass glass-btn" style="margin-top:16px;width:100%;border-radius:18px;padding:12px;font-size:17px;font-weight:700" ' + tinted(accent().grad) + ' data-act="quiz-next">سؤال بعدی</button></div>';
   }
   return h + '</div>';
 }
@@ -482,10 +534,15 @@ function meHtml() {
     '<div class="glass card" style="text-align:center"><div style="position:relative;margin:0 auto;width:128px;height:128px">' +
     '<svg style="width:100%;height:100%;transform:rotate(-90deg)" viewBox="0 0 128 128" aria-hidden="true">' +
     '<circle cx="64" cy="64" r="52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="11"/>' +
-    '<circle cx="64" cy="64" r="52" fill="none" stroke="hsl(218,92%,60%)" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + ring + '" stroke-dashoffset="' + (ring * (1 - pct/100)) + '"/></svg>' +
+    '<circle cx="64" cy="64" r="52" fill="none" stroke="' + accent().solid + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + ring + '" stroke-dashoffset="' + (ring * (1 - pct/100)) + '"/></svg>' +
     '<span class="it" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800">' + Math.round(pct) + '%</span></div>' +
     '<p class="pair" style="margin-top:12px">' + faNum(S.known.length) + ' از ' + faNum(WORDS.length) + ' لغت را بلدی</p>' +
     '<p class="pair muted">' + icon("flame",18) + ' ' + faNum(S.streak) + ' روز پیاپی · ' + icon("gem",18) + ' <span class="it">' + S.xp + '</span> امتیاز · ' + icon("heart",18) + ' ' + faNum(S.review.length) + ' برای مرور</p></div>' +
+    '<section class="glass section" aria-label="رنگ تم"><h3 class="pair" style="font-weight:700">رنگ تم</h3>' +
+    '<p class="pair" style="margin-top:4px;color:rgba(255,255,255,.9)">رنگ گرهٔ فعلی، نوار پیشرفت و دکمه‌ها را عوض می‌کند.</p>' +
+    '<div class="theme-row" role="group" aria-label="انتخاب رنگ تم">' +
+    PALETTE.map(c => '<button type="button" class="theme-dot glass-btn' + (themeId===c.id ? " sel" : "") + '" data-act="theme" data-theme="' + c.id + '" aria-pressed="' + (themeId===c.id) + '" aria-label="رنگ ' + c.fa + '"><span class="sw" style="background:' + c.grad + '">' + (themeId===c.id ? icon("check",18,2.4) : "") + '</span></button>').join("") +
+    '</div></section>' +
     '<section class="glass section" aria-label="هدف روزانه"><div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">' +
     '<h3 class="pair" style="font-weight:700">هدف روزانه</h3><b class="it" id="goal-val" style="font-size:18px">' + S.goal + '</b></div>' +
     '<input type="range" min="5" max="100" step="5" value="' + S.goal + '" aria-label="هدف روزانه لغت" class="glass-range" id="goal-range">' +
@@ -495,7 +552,7 @@ function meHtml() {
     LESSONS.map((lesson, li) => {
       const words = WORDS.filter(w => w.lesson === lesson.n);
       const p = words.filter(w => known.has(w.id)).length / words.length * 100;
-      return '<div class="row"><span style="display:flex;width:40px;height:40px;flex-shrink:0;align-items:center;justify-content:center;border-radius:14px;font-size:15px;font-weight:700;background:' + PLATES[li] + '"><span class="it">' + lesson.n + '</span></span>' +
+      return '<div class="row"><span style="display:flex;width:40px;height:40px;flex-shrink:0;align-items:center;justify-content:center;border-radius:14px;font-size:15px;font-weight:700;background:' + lessonColor(li, currentPos()).grad + '"><span class="it">' + lesson.n + '</span></span>' +
         '<div style="min-width:0;flex:1"><p class="it" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600">' + esc(lesson.title) + '</p>' +
         progressBar(p, "پیشرفت " + lesson.title) + '</div><b class="it" style="width:48px;text-align:end;font-size:16px">' + Math.round(p) + '%</b></div>';
     }).join("") + '</div></section>' +
@@ -577,7 +634,12 @@ document.addEventListener("click", e => {
   const btn = e.target.closest("[data-act]");
   if (!btn) return;
   const act = btn.dataset.act;
-  if (act === "tab") { tab = btn.dataset.tab; session = null; grammarLesson = null; window.scrollTo(0,0); render(); }
+  if (act === "theme") {
+    themeId = btn.dataset.theme;
+    try { localStorage.setItem(THEME_KEY, themeId); } catch(e) {}
+    applyAccent(); render();
+  }
+  else if (act === "tab") { tab = btn.dataset.tab; session = null; grammarLesson = null; window.scrollTo(0,0); render(); }
   else if (act === "grammar") { grammarLesson = Number(btn.dataset.lesson); slideIdx = 0; window.scrollTo(0,0); render(); }
   else if (act === "close-grammar") { grammarLesson = null; render(); }
   else if (act === "words") { wordsLesson = Number(btn.dataset.lesson); wordsShowAll = false; tab = "words"; window.scrollTo(0,0); render(); }
