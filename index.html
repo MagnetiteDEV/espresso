@@ -39,8 +39,8 @@ main{padding:16px 0 150px}
  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
  border:1px solid rgba(255,255,255,.12);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -12px 22px rgba(0,0,0,.28),0 12px 28px rgba(0,0,0,.5)}
-.glass-btn{transition:transform .16s cubic-bezier(.34,1.56,.64,1),filter .16s}
-.glass-btn:active{transform:scale(.94)}
+.glass-btn{transition:transform .45s cubic-bezier(.3,1.7,.4,1),filter .2s}
+.glass-btn:active{transform:scale(.92)}
 @media (hover:hover){.glass-btn:hover{filter:brightness(1.14)}}
 .course-head{margin-bottom:20px;text-align:center}
 .course-head .t{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:600;color:rgba(255,255,255,.85)}
@@ -147,6 +147,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent-solid);o
 button:disabled{cursor:not-allowed}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important}}
 @supports (min-height: 100dvh){body{min-height:100dvh}}
+/* spring motion + sliding indicators */
+.path .node-wrap{transition:transform .5s cubic-bezier(.3,1.7,.4,1)}
+.path .node-wrap:active{transform:scale(.88)}
+.path .node-current:active{transform:scale(.95)}
+@keyframes nodesway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg) translateY(-5px)}}
+.path .node-glass{animation:nodesway 5.5s ease-in-out infinite alternate}
+.path .node-current .node-glass{animation:nodesway 5.5s ease-in-out infinite alternate,glowpulse 2.2s ease-in-out infinite}
+.chips.level-chips{position:relative}
+.chips.level-chips button{position:relative;z-index:1}
+.chips.level-chips button[aria-selected="true"]{background:transparent !important;box-shadow:none !important}
+.slide-pill{position:absolute;top:0;left:0;border-radius:999px;background:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px rgba(0,0,0,.5);pointer-events:none;opacity:0}
+.nav-bar{position:relative}
+.nav-bar .slide-pill{border-radius:18px;background:linear-gradient(135deg,rgba(10,10,13,.52),rgba(10,10,13,.30)),var(--accent)}
+.nav-btn{z-index:1}
+.nav-btn.sel{background:transparent;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.path .node-glass,.path .node-current .node-glass{animation:none}}
 </style>
 </head>
 <body>
@@ -422,7 +438,7 @@ function headerHtml() {
 function navHtml() {
   const items = [["path","home","مسیر"],["words","layers","لغات"],["grammar","folder","گرامر"],["quiz","zap","آزمون"],["me","user","من"]];
   const active = (!session && !gx && grammarLesson === null) ? tab : "";
-  return '<nav class="bottom" aria-label="منوی اصلی"><div class="nav-bar">' + items.map(([k,ic,label]) =>
+  return '<nav class="bottom" aria-label="منوی اصلی"><div class="nav-bar"><span class="slide-pill" aria-hidden="true"></span>' + items.map(([k,ic,label]) =>
     '<button type="button" class="nav-btn glass-btn' + (active===k ? " sel" : "") + '" data-act="tab" data-tab="' + k + '" aria-label="' + label + '"' + (active===k ? ' aria-current="page"' : '') + '>' + icon(ic,25) + '</button>'
   ).join("") + '</div></nav>';
 }
@@ -552,7 +568,7 @@ const bookKnownCount = b => bookData(b).lessons.reduce((s, l) =>
   s + l.topics.filter((t, i) => topicKnown(topicKey(b, l.n, i))).length, 0);
 function grammarChipsHtml() {
   const levels = [[1,"A1"],[2,"A2"],[3,"B1"],[4,"B2"],[5,"C1"],[6,"C2"]];
-  return '<div class="chips snap-row" role="tablist" aria-label="انتخاب سطح" style="margin-bottom:16px">' +
+  return '<div class="chips snap-row level-chips" role="tablist" aria-label="انتخاب سطح" style="margin-bottom:16px"><span class="slide-pill" aria-hidden="true"></span>' +
     levels.map(([b, lv]) => '<button type="button" role="tab" aria-selected="' + (book === b) +
       '" class="glass glass-btn" data-act="book" data-book="' + b + '"' +
       (book === b ? ' ' + tinted(accent().grad) : '') + '><span class="it" style="font-weight:700">' + lv + '</span></button>').join("") + '</div>';
@@ -1142,6 +1158,53 @@ function meHtml() {
   return h + '</div>';
 }
 
+const pillPrev = {};
+function positionPills() {
+  if (!document.querySelectorAll) return;
+  document.querySelectorAll(".level-chips, .nav-bar").forEach(bar => {
+    const pill = bar.querySelector(".slide-pill");
+    const sel = bar.querySelector('[aria-selected="true"], .nav-btn.sel');
+    if (!pill) return;
+    if (!sel) { pill.style.opacity = "0"; return; }
+    const key = bar.classList.contains("nav-bar") ? "nav" : "level";
+    const x = sel.offsetLeft, y = sel.offsetTop;
+    pill.style.width = sel.offsetWidth + "px";
+    pill.style.height = sel.offsetHeight + "px";
+    pill.style.opacity = "1";
+    const prev = pillPrev[key];
+    if (prev && (prev.x !== x || prev.y !== y)) {
+      pill.style.transition = "none";
+      pill.style.transform = "translate(" + prev.x + "px," + prev.y + "px)";
+      void pill.offsetWidth;
+      pill.style.transition = "transform .6s cubic-bezier(.3,1.7,.4,1)";
+    } else {
+      pill.style.transition = "none";
+    }
+    pill.style.transform = "translate(" + x + "px," + y + "px)";
+    pillPrev[key] = { x, y };
+  });
+}
+/* soft haptic tick: Android vibrate API + iOS Safari switch haptic (best effort) */
+let lastTick = 0, iosSwitch = null;
+function softTick() {
+  const now = Date.now();
+  if (now - lastTick < 70) return;
+  lastTick = now;
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  try {
+    if (!iosSwitch && document.body) {
+      const label = document.createElement("label");
+      label.style.cssText = "position:fixed;top:-100px;left:-100px;opacity:0;pointer-events:none";
+      label.innerHTML = '<input type="checkbox" switch>';
+      document.body.appendChild(label);
+      iosSwitch = label;
+    }
+    if (iosSwitch) iosSwitch.click();
+  } catch (e) {}
+}
+if (document.addEventListener) document.addEventListener("pointerdown", e => {
+  if (e.target && e.target.closest && e.target.closest("button, [data-act]")) softTick();
+}, { passive: true });
 function render() {
   const main = session ? flashHtml()
     : gx ? grammarQuizHtml()
@@ -1153,6 +1216,7 @@ function render() {
     : meHtml();
   document.getElementById("app").innerHTML = headerHtml() +
     '<main><div class="wrap">' + main + '</div></main>' + navHtml();
+  positionPills();
   const wq = document.getElementById("wq");
   if (wq) wq.addEventListener("input", e => {
     wordsQ = e.target.value; wordsShowAll = false;
