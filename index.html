@@ -330,6 +330,7 @@ const nodeHtml = (plate, iconName, cls, size) =>
  '<span class="node-wrap ' + (cls||"") + '" style="--plate:' + plate + '" aria-hidden="true"><span class="node-plate" style="background:' + plate + '"></span><span class="node-glass">' + icon(iconName, size||34) + '</span></span>';
 
 const grammarBest = n => (S.gb && S.gb[n]) || 0;
+const grammarBestBook = (b, n) => (S.gbb && S.gbb[b + "-" + n]) || 0;
 const lessonVocabPct = n => { const ws = WORDS.filter(w => w.lesson === n), k = knownSet();
   return ws.length ? 100 * ws.filter(w => k.has(w.id)).length / ws.length : 0; };
 const lessonPct = n => Math.round(0.7 * lessonVocabPct(n) + 0.3 * grammarBest(n));
@@ -496,7 +497,7 @@ function grammarFoldersHtml() {
         '<span class="folder-paper" aria-hidden="true"><span class="paper-line" style="width:75%"></span><span class="paper-line l2" style="width:50%"></span><span class="paper-line l2" style="width:66%"></span></span>' +
         '<span class="folder-front"><span class="it" style="display:block;font-size:16px;font-weight:700;line-height:1.4">' + esc(lesson.title) + '</span>' +
         '<span style="display:block;font-size:15px;color:rgba(255,255,255,.9)">' + (lesson.fa ? esc(lesson.fa) + ' · ' : '') + faNum(lesson.topics.length) + ' موضوع</span>' +
-        '<span style="margin-top:4px;display:block;font-size:14px;font-weight:600">خوانده ' + faNum(done) + ' از ' + faNum(lesson.topics.length) + ' · ' + faNum(pct) + '٪</span></span></button>';
+        '<span style="margin-top:4px;display:block;font-size:14px;font-weight:600">خوانده ' + faNum(done) + ' از ' + faNum(lesson.topics.length) + ' · ' + faNum(pct) + '٪ · تمرین ' + faNum(grammarBestBook(bd.book, lesson.n)) + '٪</span></span></button>';
     });
     return h + '</div>';
   }
@@ -550,7 +551,8 @@ function bookSlidesHtml() {
     '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx===0 ? ";opacity:.4" : "") + '" data-act="slide-prev" aria-label="کارت قبلی"' + (slideIdx===0 ? " disabled" : "") + '>' + icon("chevR",20) + ' قبلی</button>' +
     '<div style="display:flex;gap:6px" aria-hidden="true">' + slides.map((_, i) =>
       '<span class="dot" style="width:' + (i===slideIdx ? 22 : 10) + 'px;background:' + (i===slideIdx ? accent().solid : "rgba(255,255,255,.4)") + '"></span>').join("") + '</div>' +
-    '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx>=slides.length-1 ? ";opacity:.4" : "") + '" data-act="slide-next" aria-label="کارت بعدی"' + (slideIdx>=slides.length-1 ? " disabled" : "") + '>بعدی ' + icon("chevL",20) + '</button></div>';
+    '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx>=slides.length-1 ? ";opacity:.4" : "") + '" data-act="slide-next" aria-label="کارت بعدی"' + (slideIdx>=slides.length-1 ? " disabled" : "") + '>بعدی ' + icon("chevL",20) + '</button></div>' +
+    '<button type="button" class="glass glass-btn big-btn" style="margin-top:20px" ' + tinted(accent().grad) + ' data-act="gx-start">تمرین گرامر این درس</button>';
   return h;
 }
 function grammarSlidesHtml() {
@@ -626,6 +628,272 @@ const GRAMMAR_Q = `1;Io ___ Marco.;من مارکو هستم.;sono;sei;è;با io
 10;___ sorelle;خواهرانم;le mie;mie;i miei;در جمع حرف تعریف برمی‌گردد.
 10;Lei si è ___.;او لباس پوشید.;vestita;vestito;vestire;با essere اسم مفعول هماهنگ می‌شود.
 10;Resto a casa ___ piove.;در خانه می‌مانم چون باران می‌بارد.;perché;siccome;ma;siccome اول جمله می‌آید؛ وسط جمله perché.`.split("\n").map(s => s.split(";"));
+/* Grammar exercises for books 2-6 (A2-C2): one question per topic, 263 total */
+const GRAMMAR_Q_BOOKS = {
+2:`1;Le borse ___ sono nuove.;کیف‌های صورتی نو هستند.;rosa;rose;rosi;رنگ rosa ثابت است و با اسم جمع تغییر نمی‌کند.
+1;A Marco ___ le scarpe nuove.;مارکو کفش‌های جدید را دوست دارد.;piacciono;piace;piaccio;با اسم جمع از piacciono استفاده می‌شود.
+1;___ telefono ogni sera per raccontarle la giornata.;هر شب به او (زن) تلفن می‌کنم تا روزم را برایش تعریف کنم.;Le;Gli;La;ضمیر غیرمستقیم برای اوِ مؤنث le است.
+1;Ci sono ___ persone in questa stanza piccola.;در این اتاق کوچک آدم‌های خیلی زیادی هستند.;troppe;troppa;troppo;troppo پیش از اسم مؤنث جمع troppe می‌شود.
+1;___ zaino è mio.;آن کوله‌پشتی مال من است.;Quello;Quel;Quella;پیش از zaino که مثل lo است، quello می‌آید.
+1;___ il libro sul tavolo, per favore.;لطفاً کتاب روی میز را بردار.;Prendi;Prende;Prendere;امر tu برای فعل‌های -ere به -i ختم می‌شود.
+1;Roma è più grande ___ Firenze.;رم از فلورانس بزرگ‌تر است.;di;che;come;در مقایسه با اسم از più و di استفاده می‌شود.
+2;Da bambino io ___ sempre in giardino.;بچگی همیشه در باغ بازی می‌کردم.;giocavo;giocava;giocavi;ایمپرفتو io برای giocare می‌شود giocavo.
+2;Quando io ___ dieci anni, abitavo a Napoli.;وقتی ده سالم بود در ناپل زندگی می‌کردم.;avevo;aveva;ho avuto;سن در گذشته با ایمپرفتو گفته می‌شود.
+2;Una sola volta ___ a Londra.;فقط یک بار به لندن رفته‌ام.;sono andato;andavo;vado;اتفاق مشخص و تمام‌شده با passato prossimo می‌آید.
+2;___ giocavo sempre con mia sorella.;بچگی همیشه با خواهرم بازی می‌کردم.;Da bambina;Ieri sera;Domani;da bambina با ایمپرفتو برای عادت گذشته می‌آید.
+2;Vai al mercato? Sì, ___ vado subito.;به بازار می‌روی؟ بله، فوراً به آنجا می‌روم.;ci;mi;lo;ci جای مکان را می‌گیرد و یعنی آنجا.
+2;Noi la domenica ___ colazione tardi.;ما یکشنبه‌ها دیر صبحانه می‌خوریم.;facciamo;fate;fanno;صرف fare برای noi می‌شود facciamo.
+2;Chiudi la camicia con il ___.;پیراهن را با دکمه ببند.;bottone;bottino;bottona;bottone یعنی دکمه و مصغر bottiglia نیست.
+3;Non mangio né carne ___ pesce.;نه گوشت می‌خورم نه ماهی.;né;e;o;ساختار رد هر دو گزینه né و né است.
+3;È tardi, io non ___ a finire tutto.;دیر است، از پس تمام‌کردن همه‌چیز برنمی‌آیم.;ce la faccio;ce la fai;la faccio;farcela برای io می‌شود ce la faccio.
+3;Marco è alto ___ me.;مارکو به بلندی من است.;come;che;di;مقایسهٔ برابری با come یا quanto ساخته می‌شود.
+3;La lezione ___ alle nove in punto ieri.;درس دیروز سر ساعت نه شروع شد.;è cominciata;ha cominciato;è cominciato;cominciare بدون مفعول با essere و هماهنگی مؤنث می‌آید.
+3;Se potessi, io ___ di più.;اگر می‌توانستم بیشتر سفر می‌کردم.;viaggerei;viaggerebbe;viaggeresti;پایان condizionale برای io ‏-ei است.
+3;Mi ___ vivere al mare.;دوست داشتم کنار دریا زندگی کنم.;piacerebbe;piaceva;piacerà;آرزو و تمایل با condizionale گفته می‌شود.
+3;Non ho visto ___ in ufficio oggi.;امروز هیچ‌کس را در دفتر ندیدم.;nessuno;qualcuno;qualcosa;بعد از فعل منفی برای هیچ‌کس nessuno می‌آید.
+4;Adesso Maria ___ un romanzo.;ماریا الان دارد یک رمان می‌خواند.;sta leggendo;sta leggere;stanno leggendo;حال استمراری stare و gerundio است.
+4;Hai le chiavi? Sì, ___ in tasca.;کلیدها را داری؟ بله، در جیبم دارمشان.;ce le ho;ce li ho;ce l'ho;برای اسم مؤنث جمع ce le ho گفته می‌شود.
+4;Hai comprato le scarpe? Sì, ___ comprate ieri.;کفش‌ها را خریدی؟ بله، دیروز خریدمشان.;Le ho;Li ho;Le ha;اسم مفعول با ضمیر مؤنث جمع le هماهنگ می‌شود.
+4;Hai già mangiato? No, non ho ___ mangiato.;قبلاً غذا خورده‌ای؟ نه، هنوز غذا نخورده‌ام.;ancora;già;mai;non و ancora یعنی هنوز نه.
+4;Il film è bello, voglio ___ domani.;فیلم قشنگ است، می‌خواهم فردا ببینمش.;vederlo;lo vedere;vedergli;ضمیر به مصدر می‌چسبد و e پایانی حذف می‌شود.
+4;La città ___ vivo è piccola.;شهری که در آن زندگی می‌کنم کوچک است.;in cui;che;cui;بعد از حرف اضافه از cui استفاده می‌شود.
+4;Lavoro tutti i giorni ___ la domenica.;هر روز کار می‌کنم به‌جز یکشنبه.;tranne;anche;senza;tranne یعنی به‌جز.
+5;Buongiorno, ___ prenotare una camera.;صبح بخیر، می‌خواستم یک اتاق رزرو کنم.;volevo;voglio;volere;volevo در ایمپرفتو درخواست را مؤدبانه می‌کند.
+5;Ieri ho ___ la notizia alla radio.;دیروز خبر را از رادیو فهمیدم.;saputo;conosciuto;sapevo;ho saputo یعنی فهمیدم و خبردار شدم.
+5;Mentre cucinavo, all'improvviso ___ la luce.;داشتم آشپزی می‌کردم که ناگهان برق رفت.;è andata via;andava via;andrà via;اتفاق ناگهانی وسط پس‌زمینه با passato prossimo می‌آید.
+5;Non ho ___ problema con il viaggio.;با سفر هیچ مشکلی ندارم.;nessun;nessuno;nessuna;پیش از اسم مذکر معمولی nessun می‌آید.
+5;Da qui alla stazione ___ due ore di treno.;از اینجا تا ایستگاه دو ساعت با قطار طول می‌کشد.;ci vogliono;ci vuole;ci mettono;با اسم جمع از ci vogliono استفاده می‌شود.
+5;Quanto ___ il biglietto per Roma?;بلیت رم چقدر است؟;costa;costi;costano;برای پرسیدن قیمت quanto costa گفته می‌شود.
+6;___ dici è vero.;چیزی که می‌گویی درست است.;Quello che;Che;Quello;quello che یعنی آنچه یا چیزی که.
+6;___ pazienza, arriviamo subito!;صبر داشته باش، فوراً می‌رسیم!;Abbi;Hai;Avere;امر tu فعل avere می‌شود abbi.
+6;Non ___ troppo sale nella pasta!;در پاستا نمک زیاد نریز!;mettere;metti;mettete;امر منفی tu با non و مصدر ساخته می‌شود.
+6;Mi ___ due piatti per la cena.;برای شام دو بشقاب لازم دارم.;servono;serve;servo;با اسم جمع از servono استفاده می‌شود.
+6;Il pane è sul tavolo, ___!;نان روی میز است، بخورش!;mangialo;lo mangia;mangia lo;در امر مثبت ضمیر به فعل می‌چسبد.
+6;Ho bisogno ___ riposo dopo il viaggio.;بعد از سفر به استراحت احتیاج دارم.;di;a;per;ساختار احتیاج داشتن avere bisogno di است.
+7;Signora, ___ pure, la porta è aperta.;خانم، بفرمایید داخل، در باز است.;entri;entra;entrate;امر رسمی Lei برای فعل‌های -are به -i ختم می‌شود.
+7;Signore, non ___ qui, per favore.;آقا، لطفاً اینجا سیگار نکشید.;fumi;fumare;fumate;امر منفی Lei با non و شکل امری Lei ساخته می‌شود.
+7;Signora, ___ la verità, per favore.;خانم، لطفاً حقیقت را به من بگویید.;mi dica;dimmi;dica mi;در امر Lei ضمیر جدا و پیش از فعل می‌آید.
+7;Marco parla italiano ___ di me.;مارکو ایتالیایی را بهتر از من حرف می‌زند.;meglio;migliore;più buono;مقایسهٔ قید bene می‌شود meglio.
+7;Maria è una brava ___ e recita in teatro.;ماریا بازیگر خوبی است و در تئاتر بازی می‌کند.;attrice;attore;attrici;مؤنث attore می‌شود attrice.
+7;Ho comprato sei ___ al mercato.;از بازار شش تخم‌مرغ خریدم.;uova;uovi;uove;جمع بی‌قاعدهٔ uovo می‌شود uova.
+8;Domani io ___ a Milano.;فردا به میلان خواهم رفت.;partirò;partirai;partirà;پایان آینده برای io ‏-ò است.
+8;Dov'è Marco? ___ a casa, di solito torna presto.;مارکو کجاست؟ احتمالاً خانه است، معمولاً زود برمی‌گردد.;Sarà;Era;Sarebbe stato;آینده برای حدس دربارهٔ حال هم به کار می‌رود.
+8;Per imparare bene ___ studiare ogni giorno.;برای خوب یاد گرفتن لازم است هر روز درس خواند.;bisogna;bisogno;bisognano;bisogna غیرشخصی با مصدر می‌آید.
+8;Quanto tempo ___ tu per arrivare al lavoro?;تو چقدر طول می‌کشد تا به سر کار برسی؟;ci metti;ci vuole;ci metto;metterci برای tu می‌شود ci metti.
+8;Se domani ___ bel tempo, andremo al mare.;اگر فردا هوا خوب باشد به دریا خواهیم رفت.;farà;farebbe;faccia;در شرط واقعی se با آینده می‌آید.
+8;Sono stanco di questo rumore, ___!;از این سر و صدا خسته‌ام، بس کن!;piantala;piantalo;piantali;piantarla یعنی بس کردن و دست برداشتن.
+9;___ la cena abbiamo parlato di lavoro.;در طول شام دربارهٔ کار حرف زدیم.;Durante;Mentre;Quando;durante پیش از اسم می‌آید و mentre پیش از جمله.
+9;Sbrigati, il treno ___ partire!;عجله کن، قطار دارد حرکت می‌کند!;sta per;sta a;sta di;stare per و مصدر یعنی در آستانهٔ انجام کاری بودن.
+9;Maria è ___ partire presto per lavoro.;ماریا مجبور شد برای کار زود حرکت کند.;dovuta;dovuto;dovute;اسم مفعول فعل وجهی با essere با فاعل مؤنث هماهنگ می‌شود.
+9;Pioveva forte, ___ sono rimasto a casa.;باران شدیدی می‌بارید، پس در خانه ماندم.;quindi;però;perché;quindi نتیجه را نشان می‌دهد و یعنی پس و بنابراین.
+9;___ ho incontrato per caso un vecchio amico.;ناگهان اتفاقی یک دوست قدیمی را دیدم.;All'improvviso;Ogni giorno;Di solito;all'improvviso اتفاق ناگهانی در روایت گذشته را می‌آورد.
+10;Che ___ studenti ci sono in questa classe!;چه دانشجوهای خوبی در این کلاس هستند!;begli;bei;belli;پیش از اسم جمع مذکر از نوع gli شکل bello می‌شود begli.
+10;Penso che Marco ___ italiano molto bene.;فکر می‌کنم مارکو ایتالیایی را خیلی خوب حرف می‌زند.;parli;parla;parlino;بعد از penso che وجه التزامی می‌آید.
+10;Credo che lui ___ stanco.;باور دارم که او خسته است.;sia;è;siano;وجه التزامی essere برای lui می‌شود sia.
+10;Spero ___ partire domani.;امیدوارم فردا حرکت کنم.;di;che;a;وقتی فاعل هر دو فعل یکی است spero di و مصدر می‌آید.
+10;Questo libro è più interessante ___ difficile.;این کتاب بیشتر جالب است تا سخت.;che;di;come;در مقایسهٔ دو صفت از più و che استفاده می‌شود.
+10;Ti piacerebbe vincere un viaggio? ___!;دوست داری یک سفر ببری؟ کاش بشود!;Magari;Siccome;Tranne;magari به‌تنهایی یعنی کاش بشود و حتماً دوست دارم.`.split("\n").map(s => s.split(";")),
+3:`1;Quando siamo arrivati al cinema, il film ___ già cominciato da dieci minuti.;وقتی به سینما رسیدیم، فیلم ده دقیقه بود که شروع شده بود.;era;è;sia;برای کاری که پیش از یک گذشتهٔ دیگر تمام شده، trapassato prossimo با imperfetto فعل کمکی می‌آید.
+1;Prima di ___ , spegni il computer.;قبل از بیرون رفتن، کامپیوتر را خاموش کن.;uscire;esci;uscito;بعد از prima di همیشه مصدر می‌آید.
+1;Loro non sono ancora arrivati: ___ aver perso il treno.;آن‌ها هنوز نرسیده‌اند؛ حتماً قطار را از دست داده‌اند.;devono;deve;dobbiamo;dovere با مصدر برای حدس است و با loro شکل devono می‌گیرد.
+1;Hai dato le chiavi a Marco? Sì, ___ ho date ieri.;کلیدها را به مارکو دادی؟ بله، دیروز آن‌ها را به او دادم.;gliele;glielo;me le;برای «به او» به‌همراه مفعول مؤنث جمع از gliele استفاده می‌شود.
+1;Questo esercizio è ___ : nessuno riesce a farlo.;این تمرین ناممکن است؛ هیچ‌کس نمی‌تواند انجامش دهد.;impossibile;possibile;incapace;پیشوند منفی in- پیش از p به im- تبدیل می‌شود و impossibile یعنی ناممکن.
+2;Ieri ___ venire alla festa, ma ero malata.;دیروز دلم می‌خواست به مهمانی بیایم، اما بیمار بودم.;avrei voluto;vorrei;voglio;برای آرزوی برآورده‌نشده در گذشته از condizionale passato استفاده می‌شود.
+2;Quanti fratelli hai? ___ ho due.;چند برادر و خواهر داری؟ دو تا دارم.;Ne;Ci;Li;برای اشاره به تعداد از ne استفاده می‌شود.
+2;Per finire questo lavoro ___ due giorni.;برای تمام کردن این کار دو روز لازم است.;ci vogliono;ci vuole;ci metto;volerci با اسم جمع شکل ci vogliono می‌گیرد.
+2;La mia bici è rotta, posso prendere ___ ?;دوچرخهٔ من خراب است، می‌توانم مال تو را بردارم؟;la tua;il tuo;le tue;ضمیر ملکی با حرف تعریف می‌آید و با bici مؤنث مفرد هماهنگ است.
+3;Penso che loro ___ già il biglietto.;فکر می‌کنم آن‌ها قبلاً بلیت را خریده باشند.;abbiano comprato;comprerebbero;comprando;بعد از penso che برای کار انجام‌شده congiuntivo passato می‌آید.
+3;Sono contenta che tu ___ qui con noi.;خوشحالم که تو اینجا با ما هستی.;sia;saresti;essendo;بعد از عبارت احساسی sono contenta che وجه التزامی لازم است.
+3;Penso che il treno ___ domani alle otto.;فکر می‌کنم قطار فردا ساعت هشت حرکت کند.;parta;partisse;partirebbe;جملهٔ اصلی در حال و کار آینده نسبت به آن است، پس congiuntivo presente می‌آید.
+3;Che ___ ! Piove, fa freddo e tira vento.;چه هوای افتضاحی! باران می‌بارد، سرد است و باد می‌وزد.;tempaccio;tempino;tempone;پسوند -accio معنای تحقیرآمیز و بد می‌دهد و tempaccio یعنی هوای خیلی بد.
+3;Ti presto la bici, purché tu la ___ entro sera.;دوچرخه را به تو قرض می‌دهم، به شرط اینکه تا شب آن را برگردانی.;riporti;riporta;riporterai;بعد از purché همیشه وجه التزامی می‌آید.
+3;Parla ___ , non ti capisco.;آهسته حرف بزن، نمی‌فهمم چه می‌گویی.;lentamente;lenta;lento;قید از صفت مؤنث مفرد به‌همراه -mente ساخته می‌شود.
+4;Pensavo che voi ___ già partiti.;فکر می‌کردم شما قبلاً رفته باشید.;foste;sareste;essendo;جملهٔ اصلی در گذشته است، پس برای کار هم‌زمان congiuntivo imperfetto می‌آید.
+4;Mi parla come se ___ un bambino.;طوری با من حرف می‌زند انگار بچه هستم.;fossi;sono;sarò;بعد از come se وجه التزامی ناقص می‌آید.
+4;Marco dice che domani ___ partire presto.;مارکو می‌گوید که فردا باید زود حرکت کند.;deve;dovesse;dovere;فعل گزارش‌دهنده در حال است، پس زمان جملهٔ گزارش‌شده عوض نمی‌شود.
+4;Anna mi dice di ___ da lei domani.;آنا به من می‌گوید فردا پیش او بروم.;andare;venire;venendo;در گفتار غیرمستقیم حرکت به سوی گویندهٔ اصلی با andare بیان می‌شود.
+5;Che io ___ , la biblioteca chiude alle sette.;تا جایی که می‌دانم، کتابخانه ساعت هفت می‌بندد.;sappia;so;saprò;در عبارت che io sappia فعل sapere در وجه التزامی است.
+5;Speravo che loro ___ con noi.;امیدوار بودم آن‌ها با ما بیایند.;venissero;vengono;verranno;جملهٔ اصلی در گذشته است و کار نسبت به آن آینده، پس congiuntivo imperfetto می‌آید.
+5;Questo romanzo ___ da molti studenti ogni anno.;این رمان هر سال توسط دانشجویان زیادی خوانده می‌شود.;viene letto;legge;leggendo;مجهول با venire به‌همراه اسم مفعول برای کار همیشگی به کار می‌رود.
+5;Dante ___ a Firenze nel 1265.;دانته در سال ۱۲۶۵ در فلورانس به دنیا آمد.;nacque;nascerebbe;nascendo;برای رویداد تاریخی دور در روایت از passato remoto استفاده می‌شود.
+5;Nel 1492 Colombo ___ in America.;در سال ۱۴۹۲ کلمب به آمریکا می‌رسد.;arriva;arrivava;arriverebbe;در حال تاریخی رویداد گذشته با فعل حال روایت می‌شود.
+6;Sebbene ___ stanca, Anna continua a studiare.;با وجود اینکه آنا خسته است، به درس خواندن ادامه می‌دهد.;sia;è;era;بعد از sebbene وجه التزامی می‌آید، نه اخباری.
+6;Oggi il tempo è ___ di ieri: piove tutto il giorno.;امروز هوا بدتر از دیروز است؛ تمام روز باران می‌بارد.;peggiore;più cattivo;pessimo;تفضیلی بی‌قاعدهٔ cattivo واژهٔ peggiore است.
+6;Ho fatto ___ la macchina dal meccanico.;دادم ماشین را تعمیرکار تعمیر کرد.;riparare;riparo;riparato;در ساختار سببی بعد از fare مصدر می‌آید.
+6;In Italia ___ mangia molto bene.;در ایتالیا آدم خیلی خوب غذا می‌خورد.;ci si;si ci;ci siamo;با فعل بازتابی در ساختار غیرشخصی از ci si استفاده می‌شود.
+7;Questo non è ___ un regalo economico: costa trecento euro.;این اصلاً هدیهٔ ارزانی نیست؛ سیصد یورو قیمت دارد.;mica;molto;tanto;قید mica نفی را تقویت می‌کند و یعنی اصلاً.
+7;Marco aveva promesso che ___ il dolce alla festa di ieri, ma l'ha dimenticato.;مارکو قول داده بود که شیرینی را به مهمانی دیروز بیاورد، اما فراموشش کرد.;avrebbe portato;porterà;porterebbe;آینده نسبت به گذشته با condizionale passato بیان می‌شود.
+7;Se ___ più soldi, comprerei una casa più grande.;اگر پول بیشتری داشتم، خانهٔ بزرگ‌تری می‌خریدم.;avessi;ho;avrò;در شرطی نوع دوم بعد از se وجه التزامی ناقص می‌آید.
+8;___ per il centro, ho incontrato un vecchio amico.;در حالی که در مرکز شهر قدم می‌زدم، دوست قدیمی‌ای را دیدم.;Camminando;Camminare;Camminato;gerundio هم‌زمانی دو کار را نشان می‌دهد و برای -are به -ando ختم می‌شود.
+8;La sua scrittura è chiara e ___ .;خط او واضح و خوانا است.;leggibile;leggendo;lettura;پسوند -bile صفت به معنای قابل انجام بودن می‌سازد.
+8;___ che questo castello abbia mille anni.;می‌گویند که این قلعه هزار سال قدمت دارد.;Dicono;Dice;Dicendo;سوم‌شخص جمع بدون فاعل مشخص معنای غیرشخصی «می‌گویند» می‌دهد.
+8;___ con attenzione, ho capito il problema.;با دقت به آن گوش دادن، مشکل را فهمیدم.;Ascoltandolo;Lo ascoltando;Ascoltare lo;ضمیر به انتهای gerundio می‌چسبد و یک واژه می‌سازد.
+9;Mi ha chiesto ___ avevo fame e ho risposto di sì.;از من پرسید آیا گرسنه‌ام و جواب دادم بله.;se;che;quando;پرسش غیرمستقیم بله یا خیر با se ساخته می‌شود.
+9;Ha detto che ___ stanco e voleva riposare.;گفت که خسته است و می‌خواهد استراحت کند.;era;fosse;essendo;در گفتار غیرمستقیم با فعل اصلی گذشته، حال به imperfetto برمی‌گردد.
+9;Partiamo prima che ___ buio.;قبل از اینکه هوا تاریک شود حرکت کنیم.;faccia;fa;fare;فاعل دو جمله متفاوت است، پس prima che با وجه التزامی می‌آید.
+10;Questi documenti ___ firmati entro domani.;این اسناد باید تا فردا امضا شوند.;vanno;va;andati;مجهول با andare معنای باید دارد و با فاعل جمع هماهنگ است.
+10;Pensavo che tu ___ già quel film.;فکر می‌کردم تو آن فیلم را قبلاً دیده باشی.;avessi visto;vedresti;vedendo;جملهٔ اصلی در گذشته و کار پیش از آن است، پس congiuntivo trapassato می‌آید.
+10;Se avessi studiato di più, ieri ___ l'esame.;اگر بیشتر درس خوانده بودم، دیروز در امتحان قبول شده بودم.;avrei superato;supererei;supero;در شرطی نوع سوم نتیجه با condizionale passato بیان می‌شود.
+10;___ prendo il caffè senza zucchero, ma oggi lo voglio dolce.;معمولاً قهوه را بدون شکر می‌خورم، اما امروز شیرین می‌خواهم.;Di solito;Per caso;All'improvviso;عبارت di solito یعنی معمولاً و عادت را نشان می‌دهد.
+10;___ già visto quel film, ho scelto un altro titolo.;چون آن فیلم را قبلاً دیده بودم، عنوان دیگری را انتخاب کردم.;Avendo;Avessi;Avuto;gerundio گذشته با avendo به‌همراه اسم مفعول ساخته می‌شود.
+10;Grazie di ___ aiutato ieri.;ممنون که دیروز کمکم کردی.;avermi;mi aver;avendo;مصدر گذشته avere با ضمیر چسبیده به شکل avermi می‌آید.
+10;Dopo ___ a casa, Anna mi ha telefonato.;آنا بعد از رسیدن به خانه به من تلفن کرد.;essere arrivata;è arrivata;arrivando;بعد از dopo برای کار تمام‌شده مصدر گذشته می‌آید و arrivare با essere صرف می‌شود.`.split("\n").map(s => s.split(";")),
+4:`1;Ieri sera noi ___ a casa tardi dopo la lezione.;دیشب بعد از کلاس دیر به خانه برگشتیم.;siamo tornati;abbiamo tornato;siamo tornato;با tornare فعل کمکی essere می‌آید و اسم مفعول با فاعل هماهنگ می‌شود.
+1;___ salito le scale di corsa per arrivare in tempo.;برای به‌موقع رسیدن پله‌ها را دوان‌دوان بالا رفتم.;Ho;Sono;È;وقتی salire مفعول مستقیم دارد با avere می‌آید.
+1;L'esame era difficile, ma alla fine me la ___ cavata.;امتحان سخت بود، اما در نهایت از پسش برآمدم.;sono;ho;sei;در cavarsela گذشتهٔ نقلی با essere ساخته می‌شود و la ثابت می‌ماند.
+1;Da bambino, ogni estate ___ dai nonni in campagna.;بچگی هر تابستان پیش پدربزرگ و مادربزرگم در روستا می‌رفتم.;andavo;sono andato;andai;عادت و تکرار در گذشته با imperfetto گفته می‌شود.
+1;___ vuole partecipare deve iscriversi entro venerdì.;هر کس می‌خواهد شرکت کند باید تا جمعه ثبت‌نام کند.;Chi;Ciò che;Che;chi به‌تنهایی یعنی هر کس که و برای شخص به کار می‌رود.
+2;In frigo non c'è più ___ da mangiare.;دیگر هیچ‌چیز برای خوردن در یخچال نیست.;niente;qualcosa;qualcuno;در جملهٔ منفی برای هیچ‌چیز از niente استفاده می‌شود.
+2;Entro domani a quest'ora, ___ già finito il lavoro.;تا فردا این موقع، کار را از قبل تمام کرده خواهم بود.;avrò;avrei;avevo;برای کاری که پیش از زمانی در آینده تمام شده باشد futuro anteriore می‌آید.
+2;Qualsiasi piatto lui ___, sarà buono.;هر غذایی که او انتخاب کند، خوشمزه خواهد بود.;scelga;sceglie;sceglierà;بعد از qualsiasi جملهٔ وابسته با congiuntivo می‌آید.
+2;Gli gnocchi ___ facciamo in casa, non li compriamo pronti.;نیوکی‌ها را در خانه درست می‌کنیم و آماده نمی‌خریمشان.;li;le;gli;مفعول جابه‌جا شده با ضمیر مستقیم هم‌جنس و هم‌شمار تکرار می‌شود و gnocchi مذکر جمع است.
+2;Si ___ verdure fresche al mercato ogni mattina.;هر صبح در بازار سبزیجات تازه فروخته می‌شود.;vendono;vende;venduto;در si passivante فعل با اسم جمع بعد از آن هماهنگ می‌شود.
+2;Ho imparato ___ cucinare guardando mia nonna.;آشپزی کردن را با نگاه کردن به مادربزرگم یاد گرفتم.;a;di;per;فعل imparare با حرف اضافهٔ a و مصدر می‌آید.
+3;Ai tempi dell'università, ___ vivevo in un piccolo appartamento con due amici.;در دوران دانشگاه، آن موقع با دو دوست در آپارتمان کوچکی زندگی می‌کردم.;allora;un giorno;domani;allora به زمان مشخصی در گذشته که از بافت معلوم است اشاره می‌کند.
+3;Marco ha detto che il giorno dopo ___ partito presto.;مارکو گفت که روز بعد زود راه افتاده است.;sarebbe;sarà;è;در گفتار غیرمستقیم آینده به condizionale passato تبدیل می‌شود.
+3;I prezzi sono aumentati ___ 5% in un anno.;قیمت‌ها در یک سال پنج درصد افزایش یافته‌اند.;del;al;nel;برای مقدار افزایش با درصد از del استفاده می‌شود.
+3;La notizia non è confermata: il direttore ___ già deciso di lasciare il giornale.;خبر تأیید نشده است: گفته می‌شود مدیر از قبل تصمیم گرفته روزنامه را ترک کند.;avrebbe;ha;avrà;برای خبر نامطمئن و تأییدنشده از condizionale استفاده می‌شود.
+3;Non leggo questo blog perché ___ d'accordo con l'autore, ma perché mi fa riflettere.;این وبلاگ را نه به این دلیل می‌خوانم که با نویسنده موافق باشم، بلکه چون مرا به فکر وامی‌دارد.;sia;sono;ero;بعد از non perché علت ردشده با congiuntivo می‌آید.
+3;Mi ha chiesto se io ___ d'accordo con la proposta.;از من پرسید آیا با پیشنهاد موافقم.;fossi;sono;sarò;در پرسش غیرمستقیم با فعل اصلی گذشته، فعل وابسته به گذشته برمی‌گردد.
+4;Cerchiamo un candidato che ___ esperienza all'estero.;دنبال نامزدی می‌گردیم که تجربهٔ کار در خارج داشته باشد.;abbia;ha;avrà;مرجع نامعین و جست‌وجوشده در جملهٔ موصولی congiuntivo می‌گیرد.
+4;È il miglior capo che io ___ mai avuto.;او بهترین رئیسی است که تا به حال داشته‌ام.;abbia;ho;avrò;بعد از صفت برترین نسبی در جملهٔ موصولی congiuntivo می‌آید.
+4;Ti pagheremo ___ del mese.;در پایان ماه به تو پرداخت می‌کنیم.;alla fine;finalmente;in fine;alla fine di یعنی در پایانِ چیزی و با اسم می‌آید.
+4;___ già esperienza nel settore, ha trovato subito lavoro.;چون از قبل در این حوزه تجربه داشت، فوراً کار پیدا کرد.;Avendo;Essendo;Facendo;gerundio با معنای علّی از avere به شکل avendo ساخته می‌شود.
+4;Vorrei che tu ___ domani in ufficio.;دلم می‌خواهد فردا در دفتر باشی.;venissi;venga;verrai;بعد از condizionale در جملهٔ اصلی، congiuntivo imperfetto می‌آید.
+4;La ___ dell'azienda ha annunciato nuove assunzioni.;مدیر زن شرکت استخدام‌های جدیدی را اعلام کرد.;direttrice;direttore;direttora;مؤنث اسم‌های شغلی پایان‌یافته به tore با trice ساخته می‌شود.
+5;Dopo la buona notizia era ___ e sorrideva a tutti.;بعد از خبر خوب شاد بود و به همه لبخند می‌زد.;gioiosa;gioia;gioioso;از اسم gioia صفت gioioso ساخته می‌شود و با فاعل مؤنث هماهنگ است.
+5;Sono affari ___: non voglio parlarne.;این‌ها مسائل شخصی من هستند و نمی‌خواهم درباره‌شان حرف بزنم.;miei;mio;mia;در عبارت ثابت affari miei صفت ملکی بعد از اسم می‌آید.
+5;Marco se n'è ___ con una scusa assurda.;مارکو ناگهان بهانهٔ عجیبی آورد.;uscito;uscita;usciti;در uscirsene اسم مفعول با فاعل مذکر مفرد هماهنگ می‌شود.
+5;Ognuno deve assumersi le ___ responsabilità.;هرکس باید مسئولیت‌های خودش را بپذیرد.;proprie;propri;propria;proprio با اسم مؤنث جمع به شکل proprie می‌آید.
+5;È ___ restare calmi in una situazione così difficile.;ممکن نیست در چنین وضعیت دشواری آرام ماند.;impossibile;inpossibile;dispossibile;پیشوند منفی پیش از p به شکل im می‌آید.
+5;Se avessi più tempo, ___ ogni giorno.;اگر وقت بیشتری داشتم، هر روز سفر می‌کردم.;viaggerei;viaggio;viaggerò;در شرطی غیرواقعی حال، se با congiuntivo imperfetto و نتیجه با condizionale می‌آید.
+5;Mi guarda come se ___ un estraneo.;طوری به من نگاه می‌کند انگار غریبه‌ام.;fossi;sono;sarò;بعد از come se همیشه congiuntivo می‌آید.
+6;Ha solo trent'anni, ma ci conosciamo da vent'anni: è un ___.;فقط سی سال دارد، اما بیست سال است همدیگر را می‌شناسیم: دوست قدیمی من است.;vecchio amico;amico vecchio;vecchia amico;vecchio پیش از اسم یعنی قدیمی و دیرینه، نه سالخورده.
+6;Non credo che questo film ___ così bello come dicono.;فکر نمی‌کنم این فیلم آن‌قدر که می‌گویند خوب باشد.;sia;è;sarà;بعد از non credo che فعل وابسته congiuntivo می‌شود.
+6;Guardo qualsiasi film, purché non ___ troppo violento.;هر فیلمی را می‌بینم، به شرطی که بیش از حد خشن نباشد.;sia;è;sarà;بعد از purché همیشه congiuntivo می‌آید.
+6;Questo film mi ___ sempre piangere.;این فیلم همیشه مرا به گریه می‌اندازد.;fa;fanno;fare;در ساختار سببی fare با فاعل هماهنگ می‌شود و بعدش مصدر می‌آید.
+7;La mostra è ___ Roma, in una galleria del centro.;نمایشگاه در رم است، در گالری‌ای در مرکز شهر.;a;in;da;پیش از نام شهر حرف اضافهٔ a می‌آید.
+7;Ieri temevo che il museo ___ chiuso.;دیروز می‌ترسیدم که موزه بسته باشد.;fosse;sia;è;فعل اصلی گذشته در هماهنگی congiuntivo، congiuntivo imperfetto می‌خواهد.
+7;___ viaggiare allarga la mente.;سفر کردن ذهن را باز می‌کند.;Il;Lo;La;مصدر اسم‌شده با حرف تعریف il می‌آید.
+7;La sala ___ sono esposte le statue è al primo piano.;سالنی که مجسمه‌ها در آن به نمایش گذاشته شده‌اند در طبقهٔ اول است.;in cui;che;cui;بعد از حرف اضافه برای ضمیر موصولی از cui استفاده می‌شود.
+7;Abbiamo visto un quadro ___ autore è sconosciuto.;تابلویی دیدیم که پدیدآورنده‌اش ناشناخته است.;il cui;la cui;i cui;حرف تعریف پیش از cui با اسم بعد از آن هماهنگ می‌شود و autore مذکر مفرد است.
+7;La sala era vuota, ___ significa che siamo arrivati presto.;سالن خالی بود و این یعنی زود رسیده‌ایم.;il che;il cui;la cui;il che به کل جملهٔ پیشین اشاره می‌کند، نه به یک اسم.
+8;Non buttare la bottiglia di vetro: ___!;بطری شیشه‌ای را دور نینداز: آن را بازیافت کن!;riciclala;la ricicla;ricicla la;با imperativo مثبت ضمیر به پایان فعل می‌چسبد.
+8;Vogliamo una ___ per il futuro.;برای آینده شهری پایدار می‌خواهیم.;città sostenibile;sostenibile città;città sostenibili;صفت‌های مشخص‌کننده و طبقه‌بندی‌کننده بعد از اسم می‌آیند.
+8;Non risponde al telefono, ma non lo so con certezza: ___ in riunione.;به تلفن جواب نمی‌دهد، اما با اطمینان نمی‌دانم: احتمالاً در جلسه است.;sarà;è;era;آیندهٔ ساده برای حدس و احتمال دربارهٔ حال هم به کار می‌رود.
+8;Ho ___ finito il lavoro, posso uscire.;کار را از قبل تمام کرده‌ام و می‌توانم بیرون بروم.;già;molto;bene;قید già در زمان مرکب میان فعل کمکی و اسم مفعول می‌نشیند.
+9;___ Sicilia è l'isola più grande del Mediterraneo.;سیسیل بزرگ‌ترین جزیرهٔ دریای مدیترانه است.;La;Il;Le;نام جزیره‌های بزرگ و منطقه‌ها حرف تعریف معین می‌گیرد.
+9;___ avendo molta esperienza, ha commesso un errore.;با اینکه تجربهٔ زیادی داشت، اشتباه کرد.;Pur;Per;Con;pur با gerundio معنای امتیازی و با اینکه می‌دهد.
+9;Non preoccuparti: in una città nuova me la ___ sempre da solo.;نگران نباش: در یک شهر جدید همیشه به‌تنهایی از پس کارهایم برمی‌آیم.;sbrigo;sbaglio;sbrigano;فعل sbrigarsela برای io به شکل me la sbrigo صرف می‌شود.
+9;Le antiche ___ circondano il centro storico della città.;حصارهای باستانی هنوز مرکز تاریخی شهر را در بر گرفته‌اند.;mura;muri;muro;جمع muro برای حصار شهر mura و برای دیوار ساختمان muri است.
+10;È più bravo di quanto io ___.;او بهتر از آن است که من فکر می‌کنم.;creda;credo;crederò;بعد از di quanto در جملهٔ مقایسه‌ای congiuntivo می‌آید.
+10;Parla lentamente, in modo che tutti ___ capire.;آهسته صحبت کن تا همه بتوانند بفهمند.;possano;possono;potranno;بعد از in modo che فعل وابسته congiuntivo می‌شود.
+10;Per aprire le lattine ci servono due ___ nuovi.;برای باز کردن قوطی‌ها به دو درقوطی‌بازکن جدید نیاز داریم.;apriscatole;apriscatoli;apriscatola;اسم مرکب فعل و اسم جمع apriscatole در جمع ثابت می‌ماند.
+10;___ lo sapevo che eri già arrivato!;اصلاً نمی‌دانستم که از قبل رسیده‌ای!;Mica;Molto;Bene;mica در گفتار نفی را با تأکید قوی‌تر می‌کند.
+10;Era solo uno scherzo, non ___ così tanto.;فقط یک شوخی بود، این‌قدر به دل نگیر.;prendertela;prenderla;prenderti;در امر منفی prendersela ضمیرها به مصدر می‌چسبند.
+10;Questo dialetto è tanto interessante ___ difficile.;این گویش به همان اندازه که دشوار است، جالب هم هست.;quanto;come;di;در مقایسهٔ برابری tanto با quanto جفت می‌شود.`.split("\n").map(s => s.split(";")),
+5:`1;Il giudice è noto per essere ___ e incorruttibile.;قاضی به بسیار درستکار و فسادناپذیر بودن معروف است.;integerrimo;integrissimo;integerrima;برترین مطلق integro شکل لاتینی integerrimo است.
+1;Dopo la festa, la cucina era ___ di piatti da lavare.;بعد از مهمانی، آشپزخانه پر از ظرف‌های نشسته بود.;stracarica;arcicarica;ipercarica;با صفت carico پیشوند stra- ترکیب جاافتادهٔ stracarico می‌سازد.
+1;Non ___: hai già lavorato dodici ore di seguito.;زیاده‌روی نکن: همین حالا دوازده ساعت پیاپی کار کرده‌ای.;strafare;superfare;arcifare;strafare یعنی بیش از حد کار کردن و زیاده‌روی کردن.
+1;Le chiavi non sono sul tavolo: non ___ mica dimenticato a casa?;کلیدها روی میز نیستند: نکند آن‌ها را در خانه فراموش کرده باشد؟;avrà;sarà;è;آیندهٔ پیشین با mica برای حدس و ناباوری دربارهٔ گذشته است.
+1;Che Luca ___ già partito, lo abbiamo saputo solo ieri.;اینکه لوکا قبلاً رفته بود را فقط دیروز فهمیدیم.;sia;abbia;è stato;در جملهٔ جابه‌جا‌شده با che فعل التزامی می‌آید و partire با essere صرف می‌شود.
+1;La fiducia reciproca è la condizione ___ per collaborare.;اعتماد متقابل شرط لازم و اجتناب‌ناپذیر برای همکاری است.;sine qua non;ex novo;a posteriori;sine qua non یعنی شرط لازم و اجتناب‌ناپذیر.
+2;È stata Anna ___ proporre la soluzione migliore.;آنا بود که بهترین راه‌حل را پیشنهاد داد.;a;che;di;جملهٔ شکافتهٔ ضمنی با essere و عنصر برجسته و a و مصدر ساخته می‌شود.
+2;___ mi ha colpito di più è la sua calma.;آنچه بیش از همه مرا تحت تأثیر قرار داد آرامش اوست.;Ciò che;Chi;Dove;جملهٔ شبه‌شکافته با ciò che شروع می‌شود و عنصر برجسته بعد از è می‌آید.
+2;È ___ tre anni che lavoro in questa azienda.;سه سال است که در این شرکت کار می‌کنم.;da;a;in;برای بیان مدت از گذشته تا حال از è da و مدت و che استفاده می‌شود.
+2;Mentre ___, gli ospiti chiacchieravano in salotto.;درحالی‌که باران می‌بارید، مهمان‌ها در سالن گپ می‌زدند.;pioveva;piovve;pioverà;ایمپرفتو پس‌زمینه و عمل در جریان در گذشته را نشان می‌دهد.
+2;Appena ___ la lettera, la bruciò nel camino.;همین که نامه را خوانده بود، آن را در شومینه سوزاند.;ebbe letto;fu letto;ebbe leggere;تراپاساتو ریموتو با appena عملی را نشان می‌دهد که درست پیش از عمل گذشتهٔ دور تمام شده است.
+3;Pensavo che tu ___ già finito il lavoro ieri.;فکر می‌کردم دیروز کارت را تمام کرده باشی.;avessi;abbia;avresti;با جملهٔ اصلی در گذشته و تقدم زمانی، التزامی گذشتهٔ کامل می‌آید.
+3;La legge è ancora ___ e va rispettata da tutti.;قانون هنوز جاری و معتبر است و همه باید رعایتش کنند.;in vigore;vigita;vigendo;فعل vigere اسم مفعول ندارد و به جایش essere in vigore گفته می‌شود.
+3;Vorrei che tu ___ venuto ieri alla riunione.;کاش دیروز به جلسه آمده بودی.;fossi;sia;saresti;با vorrei و تقدم زمانی، التزامی گذشتهٔ کامل fossi venuto می‌آید.
+3;Preferirei ___ a casa stasera, sono molto stanco.;ترجیح می‌دهم امشب خانه بمانم، خیلی خسته‌ام.;restare;restassi;restando;وقتی فاعل دو جمله یکی است، بعد از condizionale مصدر می‌آید.
+3;In italiano standard si dice: «___ molta fame».;در ایتالیایی معیار گفته می‌شود: «خیلی گرسنه‌ام».;Ho;Tengo;Sto;در ایتالیایی معیار برای گرسنگی avere می‌آید و tenere کاربرد منطقه‌ای جنوبی است.
+4;Che ___ pure, signora, si accomodi.;بفرمایید داخل، خانم، راحت باشید.;entri;entra;entrare;دعوت مؤدبانه با che و التزامی حال ساخته می‌شود.
+4;Magari ___ ancora vent'anni!;کاش هنوز بیست سالم بود!;avessi;abbia;avrei;آرزوی ناممکن با magari و التزامی گذشتهٔ ساده بیان می‌شود.
+4;La legge ___ prevede una multa per chi parcheggia qui.;قانون جاری برای کسی که اینجا پارک کند جریمه پیش‌بینی می‌کند.;vigente;vigendo;vigita;vigente اسم فاعل جاافتاده به معنای جاری و معتبر است.
+4;___ la riunione, tutti tornarono a casa.;جلسه که تمام شد، همه به خانه برگشتند.;Finita;Finito;Finendo;اسم مفعول مطلق با اسم مؤنث riunione هماهنگ می‌شود و finita می‌آید.
+4;Che ___ occhi ha tua sorella!;خواهر تو چه چشم‌های زیبایی دارد!;begli;belli;bel;پیش از اسم مذکر جمع شروع‌شده با واکه، bello شکل begli می‌گیرد.
+5;Nacque nel 1900 e ___ famoso in tutto il mondo.;در سال ۱۹۰۰ به دنیا آمد و در سراسر جهان مشهور خواهد شد.;diventerà;diventeranno;diventare;در روایت تاریخی، آیندهٔ ساده رویداد پس از لحظهٔ گذشته را نشان می‌دهد.
+5;Mi promise che ___ il giorno dopo.;به من قول داد که روز بعد خواهد آمد.;sarebbe venuto;è venuto;venisse;آینده در گذشته با شرطی گذشته بیان می‌شود.
+5;Avrei preferito che tu ___ ieri, non oggi.;ترجیح می‌دادم دیروز آمده بودی، نه امروز.;fossi venuto;sia venuto;saresti venuto;پس از avrei preferito و برای تقدم زمانی، التزامی گذشتهٔ کامل می‌آید.
+5;Non ho capito un bel ___ di quello che ha detto.;از آنچه گفت مطلقاً هیچ‌چیز نفهمیدم.;niente;poco;molto;un bel niente عبارت ثابت به معنای مطلقاً هیچ‌چیز است.
+6;La città ___ vivo è piccola ma accogliente.;شهری که در آن زندگی می‌کنم کوچک اما دلپذیر است.;che ci;dove che;cui ci;در گفتار محاوره‌ای che چندمنظوره با ضمیر ci جای in cui را می‌گیرد.
+6;Sono tre mesi ___ studio l'italiano.;سه ماه است که ایتالیایی می‌خوانم.;che;da quando;in cui;برای مدت با sono و مدت و che جمله ساخته می‌شود.
+6;___ vuole partecipare deve iscriversi entro venerdì.;هرکس می‌خواهد شرکت کند باید تا جمعه ثبت‌نام کند.;Chi;Che;Cui;chi ضمیر موصولی دوگانه به معنای کسی که است.
+6;Se lo ___ saputo, sarei venuto subito.;اگر می‌دانستم، فوراً می‌آمدم.;avessi;avrei;abbia;در جملهٔ شرطی غیرواقعی گذشته، بخش شرط التزامی گذشتهٔ کامل می‌گیرد.
+6;___ sei stanco, riposati un po'.;چون خسته‌ای، کمی استراحت کن.;Se;Qualora;Purché;se علّی به معنای چون با وجه اخباری می‌آید.
+7;Dopo ___ la notizia, è uscito subito di casa.;بعد از دریافت خبر، فوراً از خانه بیرون رفت.;aver ricevuto;ricevere;ricevuto;پس از dopo برای تقدم زمانی مصدر گذشته aver ricevuto می‌آید.
+7;___ finalmente il lavoro, siamo usciti a cena.;بالاخره کار را تمام کرده، برای شام بیرون رفتیم.;Avendo finito;Avere finito;Finire;جروندیوی گذشتهٔ مطلق avendo finito تقدم عمل را نشان می‌دهد.
+7;___, impareremo anche questo mestiere.;در مسیر، این حرفه را هم یاد خواهیم گرفت.;Strada facendo;Strada fatta;Facendo strada;strada facendo عبارت ثابت به معنای در مسیر و در حین راه است.
+7;___ Anna già partita, la riunione è stata rimandata.;چون آنا قبلاً رفته بود، جلسه به تعویق افتاد.;Essendo;Avendo;Essere;با فعل partire جروندیوی گذشته با essere ساخته می‌شود و فاعل متفاوت بعد از آن می‌آید.
+7;Non ho ___ finito, dammi cinque minuti.;هنوز تمام نکرده‌ام، پنج دقیقه به من وقت بده.;ancora;già;sempre;non و ancora یعنی هنوز نه.
+8;C'è qualcosa ___ mangiare in frigorifero?;در یخچال چیزی برای خوردن هست؟;da;per;di;da و مصدر معنای چیزی که باید خورده شود دارد.
+8;___ hai comprati, i biglietti?;بلیت‌ها را خریده‌ای؟;Li;Lo;Le;در جابه‌جایی به راست، ضمیر li با اسم مذکر جمع biglietti هماهنگ است.
+8;Ha pagato ___ cento euro per una cena.;حتی صد یورو برای یک شام پرداخت کرد.;addirittura;soltanto;quasi;addirittura پیش از عدد معنای حتی می‌دهد و بر بزرگی مقدار تأکید می‌کند.
+8;Stasera vado ___ Marco a cena.;امشب برای شام پیش مارکو می‌روم.;da;a;di;da و شخص یعنی خانه یا محل شخص.
+8;«A casa» si pronuncia con la c ___: [aˈkkasa].;«A casa» با c دوبرابر تلفظ می‌شود.;raddoppiata;scempia;aspirata;پس از a همخوان آغازین واژهٔ بعد دوبرابر می‌شود.
+9;___ saperlo prima, non avrei accettato.;اگر قبلاً می‌دانستم، قبول نمی‌کردم.;A;Di;Per;شرط ضمنی با a و مصدر و نتیجه با شرطی گذشته ساخته می‌شود.
+9;Ti aiuto, purché tu ___ la verità.;کمکت می‌کنم، به شرطی که حقیقت را بگویی.;dica;dici;diresti;purché همیشه التزامی می‌گیرد.
+9;Temo che non si ___ durante il viaggio.;می‌ترسم در طول سفر بیمار شود.;ammali;ammala;ammalerebbe;پس از temere che، non زائد است و معنا را منفی نمی‌کند و فعل التزامی است.
+9;Non solo parla italiano, ___ scrive anche poesie.;نه‌تنها ایتالیایی حرف می‌زند، بلکه شعر هم می‌نویسد.;ma;però;eppure;ساختار ثابت non solo و ma anche است.
+9;— Quindi sei d'accordo con me? — ___, è esattamente quello che penso.;— پس با من موافقی؟ — دقیقاً، همین است که فکر می‌کنم.;Appunto;Cioè;Diciamo;appunto نشانگر تأیید و هم‌نظری است.
+10;Era bagnato ___ dopo la pioggia.;بعد از باران خیسِ خیس بود.;fradicio;zeppo;pesto;bagnato fradicio ترکیب ثابت به معنای خیسِ خیس است.
+10;Non preoccuparti, me la ___ da solo.;نگران نباش، خودم از پسش برمی‌آیم.;cavo;faccio;prendo;cavarsela یعنی از پس کاری برآمدن و شکل io آن me la cavo است.
+10;Mi ha detto ___ alle otto.;به من گفت ساعت هشت بیایم.;di venire;venire;che venire;دستور غیرمستقیم با di و مصدر نقل می‌شود.
+10;Ci vediamo ogni ___ al mercato.;هر از گاهی در بازار همدیگر را می‌بینیم.;tanto;quanto;molto;ogni tanto یعنی هر از گاهی.`.split("\n").map(s => s.split(";")),
+6:`1;Ho visto tre ___ in una settimana.;در یک هفته سه فیلم دیدم.;film;films;filmi;اسم‌های پایان‌یافته به همخوان در جمع تغییر نمی‌کنند، مثل film.
+1;È un vero ___: conosce tutti i registi e non perde una prima.;او یک سینمادوست واقعی است، همهٔ کارگردان‌ها را می‌شناسد و هیچ اکران اولی را از دست نمی‌دهد.;cinefilo;cinefobo;cinefilia;پسوند -filo برای شخصِ علاقه‌مند است و -filia نام خود علاقه است.
+1;___ password che mi hai dato non funziona più.;گذرواژه‌ای که به من دادی دیگر کار نمی‌کند.;La;Il;Le;واژهٔ password در ایتالیایی مؤنث است و حرف تعریف la می‌گیرد.
+1;Ha smesso ___ fumare da un anno.;یک سال است که سیگار کشیدن را ترک کرده است.;di;a;da;فعل smettere با di و مصدر می‌آید.
+1;Ho incontrato molte scrittrici, alcune ___ conoscevo solo di nome.;نویسنده‌های زن زیادی را دیدم که بعضی از آن‌ها را فقط به اسم می‌شناختم.;delle quali;dei quali;delle cui;ضمیر موصولی جزئی برای مؤنث جمع delle quali است.
+1;Ha guadagnato più di quanto non ___.;بیش از آنچه پیش‌بینی کرده بودیم درآمد داشت.;avesse previsto;aveva previsto;avrà previsto;در مقایسه با di quanto non وجه التزامی می‌آید و نفی آن کاذب است.
+2;È tanto intelligente ___ pigro.;به همان اندازه که باهوش است تنبل هم هست.;quanto;come;che;ساختار برابری درجه tanto و quanto است.
+2;Benché ___ tardi, abbiamo continuato a lavorare.;با اینکه دیر بود، به کار کردن ادامه دادیم.;fosse;era;sarebbe;پس از benché وجه التزامی می‌آید.
+2;Ammettiamo che tu ___ ragione: che cosa cambierebbe?;فرض کنیم حق با تو باشد، چه چیزی عوض می‌شود؟;abbia;hai;avresti;فعل ammettere در معنای فرض کردن با وجه التزامی می‌آید.
+2;Mi promise che ___ il giorno dopo.;به من قول داد که روز بعد می‌آید.;sarebbe venuto;verrà;viene;آینده در گذشته با وجه شرطی گذشته بیان می‌شود.
+2;Dopo ___ a casa, Maria ha telefonato subito.;ماریا بعد از رسیدن به خانه فوراً تلفن کرد.;essere arrivata;essere arrivato;avere arrivata;در dopo essere اسم مفعول با فاعل مؤنث هماهنگ می‌شود.
+3;Facciamo che io ___ il re e tu la regina.;بازی کنیم که من پادشاه باشم و تو ملکه.;ero;sono;sarei;در بازی کودکان imperfetto برای نقش خیالی به کار می‌رود.
+3;Disse che il giorno dopo ___ a Roma.;گفت که روز بعد به رم می‌رود.;sarebbe andato;andrà;va;در گفتار غیرمستقیم آینده به شرطی گذشته برمی‌گردد.
+3;Il direttore, che aveva letto il rapporto ___ decise di rinviare la riunione.;مدیر که گزارش را خوانده بود تصمیم گرفت جلسه را به تعویق بیندازد.;,;:;.;جملهٔ موصولیِ میان جمله با ویرگول بسته می‌شود.
+3;___ ieri, senza bisogno di ripeterlo.;دیروز مارکو را دیدم، بدون نیاز به تکرارش.;Ho visto Marco;Marco, l'ho visto;L'ho visto, Marco;در نوشتار معیار ترتیب خنثی فعل و مفعول است، نه جابه‌جایی گفتاری.
+3;Non fare ___: studia, altrimenti bocci di nuovo.;خنگ‌بازی درنیار، درس بخوان وگرنه دوباره رد می‌شوی.;l'asino;la volpe;il lupo;واژهٔ asino به‌صورت مجازی یعنی کودن یا لجباز.
+3;Maria ha ___ la foto sui social e in un'ora ha ricevuto mille like.;ماریا عکس را در شبکه‌های اجتماعی منتشر کرد و در یک ساعت هزار لایک گرفت.;postato;postata;postando;فعل نوساختهٔ postare با avere اسم مفعول postato می‌سازد.
+4;Ha comprato un ___ di scarpe nuove.;یک جفت کفش نو خرید.;paio;paetto;paione;واژهٔ paio اسم مستقلی است و کوچک‌سازِ ظاهریِ دروغین محسوب می‌شود.
+4;Credo che lui ___ ragione.;فکر می‌کنم حق با او باشد.;abbia;ha;avrà;پس از credo che برای عقیده وجه التزامی می‌آید.
+4;— Hai finito il capitolo? — Quasi ___.;فصل را تمام کردی؟ تقریباً همه‌اش را.;tutto;tutti;tutta;در پاسخ کوتاه فعل حذف می‌شود و tutto به capitolo مذکر مفرد برمی‌گردد.
+4;Il romanzo ___ a quanto pare, ha vinto il premio.;رمان، آن‌طور که پیداست، جایزه را برده است.;,;:;.;جملهٔ معترضه با ویرگول از جملهٔ اصلی جدا می‌شود.
+4;Qui ___ vendono libri usati.;اینجا کتاب دست‌دوم فروخته می‌شود.;si;ci;se;در ساختار si مجهول فعل با مفعول جمع هماهنگ می‌شود.
+5;Il viaggio è stato ___: dodici ore di treno.;سفر بسیار طولانی بود، دوازده ساعت با قطار.;lunghissimo;lungissimo;lungoissimo;در صفت عالی lungo حرف h صدای گ را حفظ می‌کند و lunghissimo می‌شود.
+5;Ha portato un ___ enorme di storia.;یک کتاب گندهٔ تاریخ آورد.;librone;librona;libretta;بزرگ‌ساز با پسوند -one مذکر است، حتی اگر پایه مؤنث باشد.
+5;Voglio un caffè ___, non una brodaglia.;یک قهوهٔ قهوه می‌خواهم، نه یک آب زیپو.;caffè;caffettino;forte;تکرار اسم بر اصالت و نمونهٔ واقعی تأکید می‌کند.
+5;___ cerca, trova.;هر که بجوید، می‌یابد.;Chi;Che;Quale;ضمیر chi بدون مرجع یعنی هر کسی که.
+5;___ genio! Hai chiuso le chiavi in macchina.;چه نابغه‌ای! کلیدها را در ماشین قفل کردی.;Che;Quale;Come;تعجب اغراق‌آمیز Che genio نشانهٔ کنایه و طنز وارونه است.
+6;___ traffico, siamo arrivati tardi.;به علت ترافیک دیر رسیدیم.;A causa del;Per mezzo del;In vista del;عبارت a causa di علت را بیان می‌کند.
+6;Nonostante ___ stanco, ha continuato a lavorare.;با وجود اینکه خسته بود، به کار ادامه داد.;fosse;era;è;پس از nonostante در معنای امتیازی وجه التزامی می‌آید.
+6;Il film, ___ ho visto ieri.;فیلم را دیروز دیدم.;l';ci;ne;در جابه‌جایی مفعول به چپ ضمیر مفعولی الزامی است و l' شکل کوتاه lo است.
+6;— Hai i biglietti? — Sì, ___ ho in tasca.;بلیت‌ها را داری؟ بله، در جیبم دارمشان.;ce l';ci l';ne l';ساختار ce l'ho برای داشتن چیزی مشخص در گفتار به کار می‌رود.
+6;Il romanzo racconta di un uomo che ___ in una piccola città e vi resta per sempre.;رمان داستان مردی را روایت می‌کند که به شهر کوچکی می‌رسد و برای همیشه آنجا می‌ماند.;arriva;arrivò;arriverebbe;در روایت طرح داستان از حال تاریخی استفاده می‌شود.
+7;La persona ___ parlo è mio fratello.;کسی که درباره‌اش حرف می‌زنم برادرم است.;di cui;che;di che;پس از حرف اضافه ضمیر موصولی cui می‌آید، نه che.
+7;___ sorellina ascolta sempre le fiabe.;خواهر کوچولویم همیشه به قصه‌ها گوش می‌دهد.;La mia;Mia;Le mie;خویشاوند با پسوند کوچک‌ساز حرف تعریف می‌گیرد.
+7;Andiamo ___ letto, è tardi.;برویم بخوابیم، دیر است.;a;al;dal;عبارت ثابت andare a letto بدون حرف تعریف است.
+7;Quando ___ la lettera, capì tutto.;وقتی نامه را خوانده بود، همه‌چیز را فهمید.;ebbe letto;aveva letto;avesse letto;در روایت ادبی گذشتهٔ بعید دور پیش از passato remoto می‌آید.
+7;___ stanco, andò a letto presto.;چون خسته بود، زود به رختخواب رفت.;Essendo;Essere;Era;جملهٔ وابستهٔ ضمنی با gerundio علت را بیان می‌کند.
+8;Il giudice ha fatto leggere la sentenza ___ funzionario.;قاضی داد حکم را یک کارمند دادگاه بخواند.;a un;da un;di un;در ساختار سببی وقتی مصدر مفعول دارد انجام‌دهنده با a می‌آید.
+8;Ha ___ un reato grave.;مرتکب جرم سنگینی شده است.;commesso;compiuto;svolto;هم‌نشینی ثابت commettere un reato است.
+8;Nonostante le difficoltà, il progetto è andato ___.;با وجود دشواری‌ها پروژه پیش رفت.;avanti;fuori;giù;فعل عبارتی andare avanti یعنی ادامه یافتن و پیش رفتن.
+8;È uno ___ dichiarato: odia gli stranieri.;او یک بیگانه‌ستیز آشکار است و از خارجی‌ها متنفر است.;xenofobo;xenofobia;xenofobico;پسوند -fobo برای شخص است و -fobia نام خود پدیده است.
+8;La pressione troppo bassa si chiama ___.;فشار خون بیش از حد پایین کم‌فشاری نام دارد.;ipotensione;ipertensione;antitensione;پیشوند یونانی ipo- یعنی کمتر از حد معمول.
+9;___ da bambino, sognava di fare il medico.;از همان بچگی خواب پزشک شدن را می‌دید.;Già;Ancora;Mai;ترکیب già da یعنی از همان زمان دور.
+9;Non conosco ___ in questa città.;در این شهر هیچ‌کس را نمی‌شناسم.;nessuno;qualcuno;chiunque;در نفی مضاعف پس از non واژهٔ nessuno می‌آید.
+9;La ___ è chiara: serve riposo.;تشخیص روشن است، استراحت لازم است.;diagnosi;diagnòsi;diagnosì;واژهٔ diagnosi تکیه‌اش روی هجای سوم از آخر است و نشانهٔ تکیه نمی‌گیرد.
+9;Noi ___ va al mercato il sabato.;ما شنبه‌ها به بازار می‌رویم.;si;ci;se;ساختار noi si va صورت منطقه‌ای توسکانیِ فعل غیرشخصی است.
+9;Le colleghe con ___ lavoro sono molto preparate.;همکاران زنی که با آن‌ها کار می‌کنم بسیار آماده‌اند.;le quali;la quale;i quali;ضمیر il quale برای مؤنث جمع le quali می‌شود.
+10;Cammina ___, alla fine arrivò al villaggio.;رفت و رفت تا سرانجام به روستا رسید.;cammina;andando;va;تکرار فعل در روایت یعنی با ادامه دادن و پافشاری.
+10;A Milano la pagnotta rotonda si chiama ___.;در میلان نان گرد را میکتا می‌نامند.;michetta;rosetta;cocomero;واژهٔ michetta هم‌معنای منطقه‌ای میلانی برای نان گرد است.
+10;Dante ___ a Firenze nel 1265.;دانته در سال ۱۲۶۵ در فلورانس به دنیا آمد.;nacque;nasce;nascerà;برای رویداد تاریخی دور در روایت نوشتاری passato remoto به کار می‌رود.
+10;Nel Nord si sente dire la Maria, ma nello standard si dice ___ è arrivata.;در شمال گفته می‌شود لا ماریا، اما در زبان معیار گفته می‌شود ماریا رسید.;Maria;La Maria;Una Maria;در ایتالیایی معیار پیش از نام خاص شخص حرف تعریف نمی‌آید.
+10;Ho parlato con Anna e ___ ho detto tutto.;با آنا حرف زدم و همه‌چیز را به او گفتم.;le;gli;la;ضمیر غیرمستقیم معیار برای زن مفرد le است، نه gli گفتاری.`.split("\n").map(s => s.split(";"))
+};
 const shuffleArr = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function nounQs(n) {
   const out = [];
@@ -639,28 +907,30 @@ function nounQs(n) {
   });
   return out;
 }
-function startGrammarQuiz(n) {
-  const fixed = GRAMMAR_Q.filter(q => +q[0] === n)
-    .map(q => ({ key:"q" + n + ":" + q[1], it:q[1], fa:q[2], a:q[3], o:q.slice(3, 6), why:q[6] }));
-  gx = { n, i:0, score:0, pick:null,
-    list: shuffleArr(fixed.concat(nounQs(n))).map(q => Object.assign(q, { o:shuffleArr(q.o) })) };
+function startGrammarQuiz(book, n) {
+  const bank = book === 1 ? GRAMMAR_Q : (GRAMMAR_Q_BOOKS[book] || []);
+  const fixed = bank.filter(q => +q[0] === n)
+    .map(q => ({ key:"q" + book + "-" + n + ":" + q[1], it:q[1], fa:q[2], a:q[3], o:q.slice(3, 6), why:q[6] }));
+  gx = { book, n, i:0, score:0, pick:null,
+    list: shuffleArr(book === 1 ? fixed.concat(nounQs(n)) : fixed).map(q => Object.assign(q, { o:shuffleArr(q.o) })) };
 }
 function saveGrammarBest() {
   if (!gx || !gx.list.length) return;
-  S.gb = S.gb || {};
-  S.gb[gx.n] = Math.max(grammarBest(gx.n), Math.round(100 * gx.score / gx.list.length));
+  const pct = Math.round(100 * gx.score / gx.list.length);
+  if (gx.book === 1) { S.gb = S.gb || {}; S.gb[gx.n] = Math.max(grammarBest(gx.n), pct); }
+  else { S.gbb = S.gbb || {}; const k = gx.book + "-" + gx.n; S.gbb[k] = Math.max(grammarBestBook(gx.book, gx.n), pct); }
   save();
 }
 function grammarQuizHtml() {
   const q = gx.list[gx.i];
   const head = '<div class="row" style="margin-bottom:16px">' +
     '<button type="button" class="glass glass-btn icon-btn" data-act="gx-close" aria-label="خروج از تمرین گرامر">' + icon("x",22) + '</button>' +
-    '<div><p style="font-size:14px;color:rgba(255,255,255,.8)">تمرین گرامر درس ' + faNum(gx.n) + '</p></div>' +
+    '<div><p style="font-size:14px;color:rgba(255,255,255,.8)">تمرین گرامر ' + (gx.book > 1 ? bookData(gx.book).level + ' · ' : '') + 'درس ' + faNum(gx.n) + '</p></div>' +
     '<b class="pct" style="margin-inline-start:auto">' + Math.min(gx.i + 1, gx.list.length) + '/' + gx.list.length + '</b></div>';
   if (!q) return head + '<div class="glass card" style="text-align:center">' +
     '<span style="margin:0 auto 16px;display:flex;width:80px;height:80px;align-items:center;justify-content:center;border-radius:26px;background:' + accent().grad + '">' + icon("trophy",40,1.7) + '</span>' +
     '<h2 class="headword">' + faNum(gx.score) + ' از ' + faNum(gx.list.length) + ' درست</h2>' +
-    '<p class="pair muted" style="margin-top:8px">بهترین نتیجهٔ این درس: ' + faNum(grammarBest(gx.n)) + '٪</p>' +
+    '<p class="pair muted" style="margin-top:8px">بهترین نتیجهٔ این درس: ' + faNum(gx.book === 1 ? grammarBest(gx.n) : grammarBestBook(gx.book, gx.n)) + '٪</p>' +
     '<button type="button" class="glass glass-btn big-btn" style="margin-top:24px" ' + tinted(accent().grad) + ' data-act="gx-again">تمرین دوباره</button>' +
     '<button type="button" class="glass glass-btn big-btn" style="margin-top:12px" data-act="gx-close">برگشت</button></div>';
   let h = head + progressBar(100 * gx.i / gx.list.length, "پیشرفت تمرین گرامر") +
@@ -759,9 +1029,10 @@ function meHtml() {
     '<section class="glass section" aria-label="گرامر کتاب‌ها"><h3 class="pair" style="margin-bottom:12px;font-weight:700">گرامر کتاب‌ها (A2 تا C2)</h3><div style="display:flex;flex-direction:column;gap:12px">' +
     GRAMMAR_BOOKS.map((bd, bi) => {
       const total = bookTopicCount(bd.book), done = bookKnownCount(bd.book);
+      const exAvg = Math.round(bd.lessons.reduce((s, l) => s + grammarBestBook(bd.book, l.n), 0) / bd.lessons.length);
       const p = total ? 100 * done / total : 0;
       return '<div class="row"><span style="display:flex;width:40px;height:40px;flex-shrink:0;align-items:center;justify-content:center;border-radius:14px;font-size:13px;font-weight:700;background:' + lessonColor(bi + 1, currentPos()).grad + '"><span class="it">' + bd.level + '</span></span>' +
-        '<div style="min-width:0;flex:1"><p class="pair" style="font-size:16px;font-weight:600">Nuovo Espresso ' + faNum(bd.book) + ' · ' + faNum(done) + ' از ' + faNum(total) + ' موضوع</p>' +
+        '<div style="min-width:0;flex:1"><p class="pair" style="font-size:16px;font-weight:600">Nuovo Espresso ' + faNum(bd.book) + ' · ' + faNum(done) + ' از ' + faNum(total) + ' موضوع · تمرین ' + faNum(exAvg) + '٪</p>' +
         progressBar(p, "پیشرفت گرامر " + bd.level) + '</div><b class="it" style="width:48px;text-align:end;font-size:16px">' + Math.round(p) + '%</b></div>';
     }).join("") + '</div></section>' +
     '<section class="glass section" aria-label="صدای تلفظ"><h3 class="pair" style="font-weight:700">صدای تلفظ</h3>' +
@@ -928,8 +1199,8 @@ document.addEventListener("click", e => {
     }
     save(); render();
   }
-  else if (act === "gx-start") { startGrammarQuiz(grammarLesson); window.scrollTo(0,0); render(); }
-  else if (act === "gx-again") { startGrammarQuiz(gx.n); window.scrollTo(0,0); render(); }
+  else if (act === "gx-start") { startGrammarQuiz(grammarBook, grammarLesson); window.scrollTo(0,0); render(); }
+  else if (act === "gx-again") { startGrammarQuiz(gx.book, gx.n); window.scrollTo(0,0); render(); }
   else if (act === "gx-close") { gx = null; window.scrollTo(0,0); render(); }
   else if (act === "gx-next") { gx.i += 1; gx.pick = null; if (gx.i >= gx.list.length) saveGrammarBest(); render(); }
   else if (act === "gx-pick") {
