@@ -15,20 +15,20 @@
 :root{color-scheme:dark;--bg:#000000;--dim:rgba(255,255,255,.66);--border:rgba(255,255,255,.14);--accent:linear-gradient(135deg,hsl(214,95%,66%),hsl(226,80%,50%));--accent-solid:hsl(218,92%,58%)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000000}
-body{font-family:Vazirmatn,Inter,system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;min-height:100vh}
+body{font-family:Vazirmatn,Inter,system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;min-height:100vh;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .it{font-family:Inter,Vazirmatn,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
 .pair{font-size:18px;line-height:1.75}
-.headword{font-size:26px;line-height:1.5;font-weight:700}
+.headword{font-size:26px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}
 .wrap{max-width:576px;margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;z-index:40;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;background:linear-gradient(180deg,#000 78%,transparent)}
 .app-title{text-align:center;font-family:Inter,Vazirmatn,sans-serif;font-size:18px;font-weight:600;letter-spacing:.01em;padding:2px 0 10px}
-.stats{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:28px;padding:13px 20px;
+.stats{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:28px;padding:13px 14px;
  background:rgba(22,22,28,.65);-webkit-backdrop-filter:blur(24px) saturate(165%);backdrop-filter:blur(24px) saturate(165%);
  border:1px solid rgba(255,255,255,.15);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -18px 30px rgba(0,0,0,.32),inset 14px 0 26px rgba(255,255,255,.045),inset -14px 0 26px rgba(0,0,0,.22),0 18px 40px rgba(0,0,0,.55)}
 .stat{display:flex;align-items:center;gap:6px}
-.stat b{font-family:Inter,sans-serif;font-size:18px;font-weight:700}
+.stat b{font-family:Inter,sans-serif;font-size:16px;font-weight:700}
 .stat svg{display:block}
 main{padding:16px 0 150px}
 .glass{position:relative;background:linear-gradient(135deg,rgba(36,36,42,.94),rgba(21,21,25,.95) 45%,rgba(30,30,36,.94) 78%,rgba(17,17,21,.95));
@@ -87,11 +87,11 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 16px calc
 .flip-inner{transition:transform .55s cubic-bezier(.34,1.3,.64,1);transform-style:preserve-3d;position:relative;height:380px}
 .flip.flipped .flip-inner{transform:rotateY(180deg)}
 .flip-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;position:absolute;inset:0;border-radius:34px;padding:24px;text-align:center;width:100%}
-.flip-back{transform:rotateY(180deg)}
+.flip-back{transform:rotateY(180deg);overflow-y:auto}
 .chip{display:inline-block;border-radius:999px;padding:4px 12px;font-size:14px}
 .snap-row{scroll-snap-type:x mandatory;scrollbar-width:none}
 .snap-row::-webkit-scrollbar{display:none}
-.snap-card{scroll-snap-align:center}
+.snap-card{scroll-snap-align:center;align-self:flex-start}
 input[type=range].glass-range{-webkit-appearance:none;appearance:none;width:100%;height:18px;border-radius:999px;
  background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.22);
  box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -99,11 +99,11 @@ input[type=range].glass-range::-webkit-slider-thumb{-webkit-appearance:none;widt
  background:var(--accent);border:2px solid rgba(255,255,255,.9);
  box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 #fff;cursor:pointer}
 input[type=range].glass-range::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--accent-solid);border:2px solid #fff}
-.folder{position:relative;height:150px;text-align:start;width:100%}
+.folder{position:relative;height:174px;text-align:start;width:100%}
 .folder-back{position:absolute;inset:18px 0 0 0;border-radius:18px;box-shadow:0 16px 32px rgba(0,0,0,.55)}
 .folder-tab{position:absolute;top:6px;inset-inline-start:14px;padding:3px 14px;border-radius:12px 12px 0 0;font-size:13px;font-weight:700;color:#fff;z-index:1}
 .folder-paper{position:absolute;inset-inline:16px;top:26px;height:104px;border-radius:12px;background:linear-gradient(180deg,#f4f4f6,#d9dce4);color:#334;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.34,1.4,.64,1);display:flex;flex-direction:column;gap:6px;padding:12px}
-.folder-front{position:absolute;inset:52px 0 0 0;border-radius:18px;z-index:3;transform-origin:bottom;transition:transform .35s cubic-bezier(.34,1.4,.64,1);
+.folder-front{position:absolute;inset:56px 0 0 0;border-radius:18px;z-index:3;transform-origin:bottom;transition:transform .35s cubic-bezier(.34,1.4,.64,1);
  background:linear-gradient(120deg,rgba(16,16,20,.96) 0%,rgba(28,28,33,.95) 45%,rgba(20,20,24,.96) 100%);
  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
  border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -16px 26px rgba(0,0,0,.32),0 16px 32px rgba(0,0,0,.55);
@@ -118,6 +118,8 @@ input[type=range].glass-range::-moz-range-thumb{width:34px;height:34px;border-ra
 .search{display:flex;align-items:center;gap:8px;border-radius:999px;padding:4px 16px}
 .search input{height:48px;width:100%;background:transparent;border:none;outline:none;color:#fff;font:inherit;font-size:18px}
 .search input::placeholder{color:rgba(255,255,255,.55)}
+.search:focus-within{border-color:var(--accent-solid)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent-solid);outline-offset:2px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 4px}
 .chips button{flex-shrink:0;border-radius:999px;padding:10px 16px;font-size:16px;font-weight:700}
 .word-list{margin-top:16px;display:flex;flex-direction:column;gap:10px;list-style:none}
@@ -234,7 +236,21 @@ const LESSON_ICONS = ["message","user","coffee","star","home","sparkles","play",
 const KEY = "espresso-progress-v1";
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); };
 let S = { known:[], review:[], xp:0, streak:0, goal:15, todayCount:0, lastDay:"" };
+function sanitizeState(s) {
+  const arr = v => Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
+  const num = (v, d) => Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : d;
+  const obj = v => (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  s.known = arr(s.known); s.review = arr(s.review);
+  s.got = arr(s.got); s.qxp = arr(s.qxp); s.gxq = arr(s.gxq); s.gk = arr(s.gk); s.cd = arr(s.cd);
+  s.xp = num(s.xp, 0); s.streak = num(s.streak, 0); s.todayCount = num(s.todayCount, 0);
+  s.goal = Math.min(100, Math.max(5, num(s.goal, 15) || 15));
+  s.lastDay = typeof s.lastDay === "string" ? s.lastDay : "";
+  s.cdDay = typeof s.cdDay === "string" ? s.cdDay : "";
+  s.gb = obj(s.gb); s.gbb = obj(s.gbb);
+  return s;
+}
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+sanitizeState(S);
 if (S.lastDay && S.lastDay !== todayStr()) {
   S.todayCount = 0;
   const y = new Date(); y.setDate(y.getDate() - 1);
@@ -261,7 +277,7 @@ function touchDay() {
   S.lastDay = t; S.todayCount = 0;
 }
 function markWord(id, status) {
-  touchDay();
+  if (status !== "none") touchDay();
   if (!Array.isArray(S.got)) S.got = S.known.slice();
   S.known = S.known.filter(x => x !== id);
   S.review = S.review.filter(x => x !== id);
@@ -339,7 +355,7 @@ let quiz = null, gx = null;
 let confirmReset = false;
 
 const progressBar = (pct, label) =>
- '<div class="progress-track" role="progressbar" aria-label="' + esc(label) + '" aria-valuenow="' + Math.round(pct) + '" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:' + Math.min(100, Math.max(0, pct)) + '%"></div></div>';
+ '<div class="progress-track" role="progressbar" aria-label="' + esc(label) + '" aria-valuenow="' + Math.min(100, Math.max(0, Math.round(pct))) + '" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:' + Math.min(100, Math.max(0, pct)) + '%"></div></div>';
 const tinted = plate => 'style="background-image:linear-gradient(120deg,rgba(14,14,17,.74),rgba(14,14,17,.52)),' + plate + '"';
 const nodeHtml = (plate, iconName, cls, size) =>
  '<span class="node-wrap ' + (cls||"") + '" style="--plate:' + plate + '" aria-hidden="true"><span class="node-plate" style="background:' + plate + '"></span><span class="node-glass">' + icon(iconName, size||34) + '</span></span>';
@@ -406,7 +422,7 @@ function pathHtml() {
       const isCurrent = !complete && !currentFound;
       if (isCurrent) currentFound = true;
       const plate = colorForGlobal(globalIdx++, cur).grad;
-      const ic = complete ? "check" : isCurrent ? "star" : "lock";
+      const ic = complete ? "check" : isCurrent ? "star" : "book";
       const cls = complete ? "node-done" : isCurrent ? "node-current" : "node-locked";
       h += '<div class="path-node" style="transform:translateX(' + offsets[ci % offsets.length] + 'px)">' +
         (isCurrent ? '<span class="glass start-pill" ' + tinted(accent().grad) + '>شروع کن</span>' : '') +
@@ -425,7 +441,7 @@ function flashHtml() {
     return '<div class="glass card" style="text-align:center">' +
       '<span style="margin:0 auto 16px;display:flex;width:80px;height:80px;align-items:center;justify-content:center;border-radius:26px;background:' + accent().grad + '">' + icon("trophy",40,1.7) + '</span>' +
       '<h2 class="headword">آفرین! بخش تمام شد</h2><p class="pair muted" style="margin-top:8px">' + esc(session.title) + '</p>' +
-      '<button type="button" class="glass glass-btn big-btn" style="margin-top:24px" ' + tinted(accent().grad) + ' data-act="close-session">برگشت به مسیر</button>' +
+      '<button type="button" class="glass glass-btn big-btn" style="margin-top:24px" ' + tinted(accent().grad) + ' data-act="close-session">برگشت</button>' +
       '<button type="button" class="glass-btn" style="margin-top:12px;height:48px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:20px;font-size:16px;font-weight:600;color:rgba(255,255,255,.9)" data-act="restart-session">' + icon("rotate",19) + ' دوباره تمرین کن</button></div>';
   }
   const w = words[flash.idx];
@@ -453,11 +469,13 @@ function flashHtml() {
     '</div>';
 }
 
+const normQ = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\u200c/g, " ").replace(/\s+/g, " ").trim();
 function wordsHtml() {
   const known = knownSet(), review = new Set(S.review);
-  const q = wordsQ.trim().toLowerCase();
+  const q = normQ(wordsQ);
   const filtered = curWords().filter(w => (wordsLesson === 0 || w.lesson === wordsLesson) &&
-    (!q || w.it.toLowerCase().includes(q) || w.fa.includes(wordsQ.trim())));
+    (!q || normQ(w.it).includes(q) || normQ(w.fa).includes(q)));
   const visible = wordsShowAll ? filtered : filtered.slice(0, 60);
   let h = '<h2 class="headword" style="margin-bottom:12px">لغات ایتالیایی · ' + BOOK_LEVELS[book] + '</h2>' + grammarChipsHtml() +
     '<label class="glass search">' + icon("search",21) +
@@ -492,7 +510,7 @@ const bookKnownCount = b => bookData(b).lessons.reduce((s, l) =>
   s + l.topics.filter((t, i) => topicKnown(topicKey(b, l.n, i))).length, 0);
 function grammarChipsHtml() {
   const levels = [[1,"A1"],[2,"A2"],[3,"B1"],[4,"B2"],[5,"C1"],[6,"C2"]];
-  return '<div class="chips snap-row" role="tablist" aria-label="انتخاب سطح گرامر" style="margin-bottom:16px">' +
+  return '<div class="chips snap-row" role="tablist" aria-label="انتخاب سطح" style="margin-bottom:16px">' +
     levels.map(([b, lv]) => '<button type="button" role="tab" aria-selected="' + (book === b) +
       '" class="glass glass-btn" data-act="book" data-book="' + b + '"' +
       (book === b ? ' ' + tinted(accent().grad) : '') + '><span class="it" style="font-weight:700">' + lv + '</span></button>').join("") + '</div>';
@@ -528,7 +546,7 @@ function grammarFoldersHtml() {
       '<span class="folder-paper" aria-hidden="true"><span class="paper-line" style="width:75%"></span><span class="paper-line l2" style="width:50%"></span><span class="paper-line l2" style="width:66%"></span></span>' +
       '<span class="folder-front"><span class="it" style="display:block;font-size:16px;font-weight:700;line-height:1.4">' + esc(lesson.title) + '</span>' +
       '<span style="display:block;font-size:15px;color:rgba(255,255,255,.9)">' + esc(lesson.fa) + ' · ' + faNum((GRAMMAR[lesson.n]||[]).length) + ' کارت</span>' +
-      '<span style="margin-top:4px;display:block;font-size:14px;font-weight:600">لغت ' + faNum(pct) + '٪ · تمرین ' + faNum(grammarBest(lesson.n)) + '٪</span></span></button>';
+      '<span style="margin-top:4px;display:block;font-size:14px;font-weight:600">خوانده ' + faNum((GRAMMAR[lesson.n]||[]).filter((c, i) => topicKnown(topicKey(1, lesson.n, i))).length) + ' از ' + faNum((GRAMMAR[lesson.n]||[]).length) + ' · تمرین ' + faNum(grammarBest(lesson.n)) + '٪</span></span></button>';
   });
   return h + '</div>';
 }
@@ -584,8 +602,9 @@ function grammarSlidesHtml() {
     progressBar((slideIdx+1) / Math.max(1, slides.length) * 100, "پیشرفت کارت‌های گرامر") +
     '<div id="slide-row" class="snap-row" style="display:flex;gap:16px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 8px">';
   slides.forEach((s, i) => {
+    const key = topicKey(1, grammarLesson, i), done = topicKnown(key);
     h += '<article class="glass snap-card" style="width:88%;flex-shrink:0;border-radius:32px;padding:24px" aria-label="کارت گرامر ' + (i+1) + ': ' + esc(s.title) + '">' +
-      '<span class="glass-soft chip" style="font-weight:600">کارت ' + faNum(i+1) + '</span>' +
+      '<span class="glass-soft chip" style="font-weight:600">کارت ' + faNum(i+1) + (done ? ' · خوانده شد' : '') + '</span>' +
       '<h3 class="headword" style="margin-top:16px">' + esc(s.title) + '</h3>' +
       '<p class="pair" style="margin-top:12px;line-height:2;color:rgba(255,255,255,.95)">' + esc(s.body) + '</p>' +
       '<div style="margin-top:20px;display:flex;flex-direction:column;gap:10px">' +
@@ -593,7 +612,10 @@ function grammarSlidesHtml() {
         '<div class="glass-soft" style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:20px;padding:14px"><div>' +
         '<p class="it pair" style="font-weight:600">' + esc(it) + '</p><p class="pair" style="color:rgba(255,255,255,.9)">' + esc(fa) + '</p></div>' +
         '<button type="button" class="glass glass-btn icon-btn" data-act="speak" data-text="' + esc(it) + '" aria-label="تلفظ ' + esc(it) + '">' + icon("volume",20) + '</button></div>').join("") +
-      '</div>' + (s.tip ? '<p class="pair" style="margin-top:16px;border-radius:18px;background:rgba(255,255,255,.10);padding:14px">' + esc(s.tip) + '</p>' : '') + '</article>';
+      '</div>' + (s.tip ? '<p class="pair" style="margin-top:16px;border-radius:18px;background:rgba(255,255,255,.10);padding:14px">' + esc(s.tip) + '</p>' : '') +
+      '<button type="button" class="glass glass-btn" style="margin-top:16px;width:100%;height:52px;border-radius:18px;font-size:16px;font-weight:700" ' +
+      (done ? tinted(accent().grad) : '') + ' data-act="topic-known" data-key="' + key + '" aria-pressed="' + done + '">' +
+      (done ? 'خواندم ✓' : 'خواندم، بلدم') + '</button></article>';
   });
   h += '</div><div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between">' +
     '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx===0 ? ";opacity:.4" : "") + '" data-act="slide-prev" aria-label="کارت قبلی"' + (slideIdx===0 ? " disabled" : "") + '>' + icon("chevR",20) + ' قبلی</button>' +
@@ -725,10 +747,10 @@ const GRAMMAR_Q_BOOKS = {
 3;Che ___ ! Piove, fa freddo e tira vento.;چه هوای افتضاحی! باران می‌بارد، سرد است و باد می‌وزد.;tempaccio;tempino;tempone;پسوند -accio معنای تحقیرآمیز و بد می‌دهد و tempaccio یعنی هوای خیلی بد.
 3;Ti presto la bici, purché tu la ___ entro sera.;دوچرخه را به تو قرض می‌دهم، به شرط اینکه تا شب آن را برگردانی.;riporti;riporta;riporterai;بعد از purché همیشه وجه التزامی می‌آید.
 3;Parla ___ , non ti capisco.;آهسته حرف بزن، نمی‌فهمم چه می‌گویی.;lentamente;lenta;lento;قید از صفت مؤنث مفرد به‌همراه -mente ساخته می‌شود.
-4;Pensavo che voi ___ già partiti.;فکر می‌کردم شما قبلاً رفته باشید.;foste;sareste;essendo;جملهٔ اصلی در گذشته است، پس برای کار هم‌زمان congiuntivo imperfetto می‌آید.
+4;Pensavo che voi ___ già partiti.;فکر می‌کردم شما قبلاً رفته باشید.;foste;sareste;essendo;جملهٔ اصلی در گذشته است، پس کار پیش از جملهٔ اصلی انجام شده، پس congiuntivo trapassato می‌آید.
 4;Mi parla come se ___ un bambino.;طوری با من حرف می‌زند انگار بچه هستم.;fossi;sono;sarò;بعد از come se وجه التزامی ناقص می‌آید.
 4;Marco dice che domani ___ partire presto.;مارکو می‌گوید که فردا باید زود حرکت کند.;deve;dovesse;dovere;فعل گزارش‌دهنده در حال است، پس زمان جملهٔ گزارش‌شده عوض نمی‌شود.
-4;Anna mi dice di ___ da lei domani.;آنا به من می‌گوید فردا پیش او بروم.;andare;venire;venendo;در گفتار غیرمستقیم حرکت به سوی گویندهٔ اصلی با andare بیان می‌شود.
+4;Anna mi dice di ___ da lei domani.;آنا به من می‌گوید فردا پیش او بروم.;andare;andando;venendo;در گفتار غیرمستقیم حرکت به سوی گویندهٔ اصلی با andare بیان می‌شود.
 5;Che io ___ , la biblioteca chiude alle sette.;تا جایی که می‌دانم، کتابخانه ساعت هفت می‌بندد.;sappia;so;saprò;در عبارت che io sappia فعل sapere در وجه التزامی است.
 5;Speravo che loro ___ con noi.;امیدوار بودم آن‌ها با ما بیایند.;venissero;vengono;verranno;جملهٔ اصلی در گذشته است و کار نسبت به آن آینده، پس congiuntivo imperfetto می‌آید.
 5;Questo romanzo ___ da molti studenti ogni anno.;این رمان هر سال توسط دانشجویان زیادی خوانده می‌شود.;viene letto;legge;leggendo;مجهول با venire به‌همراه اسم مفعول برای کار همیشگی به کار می‌رود.
@@ -772,13 +794,13 @@ const GRAMMAR_Q_BOOKS = {
 3;La notizia non è confermata: il direttore ___ già deciso di lasciare il giornale.;خبر تأیید نشده است: گفته می‌شود مدیر از قبل تصمیم گرفته روزنامه را ترک کند.;avrebbe;ha;avrà;برای خبر نامطمئن و تأییدنشده از condizionale استفاده می‌شود.
 3;Non leggo questo blog perché ___ d'accordo con l'autore, ma perché mi fa riflettere.;این وبلاگ را نه به این دلیل می‌خوانم که با نویسنده موافق باشم، بلکه چون مرا به فکر وامی‌دارد.;sia;sono;ero;بعد از non perché علت ردشده با congiuntivo می‌آید.
 3;Mi ha chiesto se io ___ d'accordo con la proposta.;از من پرسید آیا با پیشنهاد موافقم.;fossi;sono;sarò;در پرسش غیرمستقیم با فعل اصلی گذشته، فعل وابسته به گذشته برمی‌گردد.
-4;Cerchiamo un candidato che ___ esperienza all'estero.;دنبال نامزدی می‌گردیم که تجربهٔ کار در خارج داشته باشد.;abbia;ha;avrà;مرجع نامعین و جست‌وجوشده در جملهٔ موصولی congiuntivo می‌گیرد.
+4;Cerchiamo un candidato che ___ esperienza all'estero.;دنبال نامزدی می‌گردیم که تجربهٔ کار در خارج داشته باشد.;abbia;avrebbe;avrà;مرجع نامعین و جست‌وجوشده در جملهٔ موصولی congiuntivo می‌گیرد.
 4;È il miglior capo che io ___ mai avuto.;او بهترین رئیسی است که تا به حال داشته‌ام.;abbia;ho;avrò;بعد از صفت برترین نسبی در جملهٔ موصولی congiuntivo می‌آید.
 4;Ti pagheremo ___ del mese.;در پایان ماه به تو پرداخت می‌کنیم.;alla fine;finalmente;in fine;alla fine di یعنی در پایانِ چیزی و با اسم می‌آید.
 4;___ già esperienza nel settore, ha trovato subito lavoro.;چون از قبل در این حوزه تجربه داشت، فوراً کار پیدا کرد.;Avendo;Essendo;Facendo;gerundio با معنای علّی از avere به شکل avendo ساخته می‌شود.
 4;Vorrei che tu ___ domani in ufficio.;دلم می‌خواهد فردا در دفتر باشی.;venissi;venga;verrai;بعد از condizionale در جملهٔ اصلی، congiuntivo imperfetto می‌آید.
 4;La ___ dell'azienda ha annunciato nuove assunzioni.;مدیر زن شرکت استخدام‌های جدیدی را اعلام کرد.;direttrice;direttore;direttora;مؤنث اسم‌های شغلی پایان‌یافته به tore با trice ساخته می‌شود.
-5;Dopo la buona notizia era ___ e sorrideva a tutti.;بعد از خبر خوب شاد بود و به همه لبخند می‌زد.;gioiosa;gioia;gioioso;از اسم gioia صفت gioioso ساخته می‌شود و با فاعل مؤنث هماهنگ است.
+5;Maria, dopo la buona notizia, era ___ e sorrideva a tutti.;بعد از خبر خوب شاد بود و به همه لبخند می‌زد.;gioiosa;gioia;gioioso;از اسم gioia صفت gioioso ساخته می‌شود و با فاعل مؤنث هماهنگ است.
 5;Sono affari ___: non voglio parlarne.;این‌ها مسائل شخصی من هستند و نمی‌خواهم درباره‌شان حرف بزنم.;miei;mio;mia;در عبارت ثابت affari miei صفت ملکی بعد از اسم می‌آید.
 5;Marco se n'è ___ con una scusa assurda.;مارکو ناگهان بهانهٔ عجیبی آورد.;uscito;uscita;usciti;در uscirsene اسم مفعول با فاعل مذکر مفرد هماهنگ می‌شود.
 5;Ognuno deve assumersi le ___ responsabilità.;هرکس باید مسئولیت‌های خودش را بپذیرد.;proprie;propri;propria;proprio با اسم مؤنث جمع به شکل proprie می‌آید.
@@ -808,7 +830,7 @@ const GRAMMAR_Q_BOOKS = {
 10;Per aprire le lattine ci servono due ___ nuovi.;برای باز کردن قوطی‌ها به دو درقوطی‌بازکن جدید نیاز داریم.;apriscatole;apriscatoli;apriscatola;اسم مرکب فعل و اسم جمع apriscatole در جمع ثابت می‌ماند.
 10;___ lo sapevo che eri già arrivato!;اصلاً نمی‌دانستم که از قبل رسیده‌ای!;Mica;Molto;Bene;mica در گفتار نفی را با تأکید قوی‌تر می‌کند.
 10;Era solo uno scherzo, non ___ così tanto.;فقط یک شوخی بود، این‌قدر به دل نگیر.;prendertela;prenderla;prenderti;در امر منفی prendersela ضمیرها به مصدر می‌چسبند.
-10;Questo dialetto è tanto interessante ___ difficile.;این گویش به همان اندازه که دشوار است، جالب هم هست.;quanto;come;di;در مقایسهٔ برابری tanto با quanto جفت می‌شود.`.split("\n").map(s => s.split(";")),
+10;Questo dialetto è tanto interessante ___ difficile.;این گویش به همان اندازه که دشوار است، جالب هم هست.;quanto;che;di;در مقایسهٔ برابری tanto با quanto جفت می‌شود.`.split("\n").map(s => s.split(";")),
 5:`1;Il giudice è noto per essere ___ e incorruttibile.;قاضی به بسیار درستکار و فسادناپذیر بودن معروف است.;integerrimo;integrissimo;integerrima;برترین مطلق integro شکل لاتینی integerrimo است.
 1;Dopo la festa, la cucina era ___ di piatti da lavare.;بعد از مهمانی، آشپزخانه پر از ظرف‌های نشسته بود.;stracarica;arcicarica;ipercarica;با صفت carico پیشوند stra- ترکیب جاافتادهٔ stracarico می‌سازد.
 1;Non ___: hai già lavorato dodici ore di seguito.;زیاده‌روی نکن: همین حالا دوازده ساعت پیاپی کار کرده‌ای.;strafare;superfare;arcifare;strafare یعنی بیش از حد کار کردن و زیاده‌روی کردن.
@@ -855,7 +877,7 @@ const GRAMMAR_Q_BOOKS = {
 9;Non solo parla italiano, ___ scrive anche poesie.;نه‌تنها ایتالیایی حرف می‌زند، بلکه شعر هم می‌نویسد.;ma;però;eppure;ساختار ثابت non solo و ma anche است.
 9;— Quindi sei d'accordo con me? — ___, è esattamente quello che penso.;— پس با من موافقی؟ — دقیقاً، همین است که فکر می‌کنم.;Appunto;Cioè;Diciamo;appunto نشانگر تأیید و هم‌نظری است.
 10;Era bagnato ___ dopo la pioggia.;بعد از باران خیسِ خیس بود.;fradicio;zeppo;pesto;bagnato fradicio ترکیب ثابت به معنای خیسِ خیس است.
-10;Non preoccuparti, me la ___ da solo.;نگران نباش، خودم از پسش برمی‌آیم.;cavo;faccio;prendo;cavarsela یعنی از پس کاری برآمدن و شکل io آن me la cavo است.
+10;Non preoccuparti, me la ___ da solo.;نگران نباش، خودم از پسش برمی‌آیم.;cavo;mando;prendo;cavarsela یعنی از پس کاری برآمدن و شکل io آن me la cavo است.
 10;Mi ha detto ___ alle otto.;به من گفت ساعت هشت بیایم.;di venire;venire;che venire;دستور غیرمستقیم با di و مصدر نقل می‌شود.
 10;Ci vediamo ogni ___ al mercato.;هر از گاهی در بازار همدیگر را می‌بینیم.;tanto;quanto;molto;ogni tanto یعنی هر از گاهی.`.split("\n").map(s => s.split(";")),
 6:`1;Ho visto tre ___ in una settimana.;در یک هفته سه فیلم دیدم.;film;films;filmi;اسم‌های پایان‌یافته به همخوان در جمع تغییر نمی‌کنند، مثل film.
@@ -864,7 +886,7 @@ const GRAMMAR_Q_BOOKS = {
 1;Ha smesso ___ fumare da un anno.;یک سال است که سیگار کشیدن را ترک کرده است.;di;a;da;فعل smettere با di و مصدر می‌آید.
 1;Ho incontrato molte scrittrici, alcune ___ conoscevo solo di nome.;نویسنده‌های زن زیادی را دیدم که بعضی از آن‌ها را فقط به اسم می‌شناختم.;delle quali;dei quali;delle cui;ضمیر موصولی جزئی برای مؤنث جمع delle quali است.
 1;Ha guadagnato più di quanto non ___.;بیش از آنچه پیش‌بینی کرده بودیم درآمد داشت.;avesse previsto;aveva previsto;avrà previsto;در مقایسه با di quanto non وجه التزامی می‌آید و نفی آن کاذب است.
-2;È tanto intelligente ___ pigro.;به همان اندازه که باهوش است تنبل هم هست.;quanto;come;che;ساختار برابری درجه tanto و quanto است.
+2;È tanto intelligente ___ pigro.;به همان اندازه که باهوش است تنبل هم هست.;quanto;di;che;ساختار برابری درجه tanto و quanto است.
 2;Benché ___ tardi, abbiamo continuato a lavorare.;با اینکه دیر بود، به کار کردن ادامه دادیم.;fosse;era;sarebbe;پس از benché وجه التزامی می‌آید.
 2;Ammettiamo che tu ___ ragione: che cosa cambierebbe?;فرض کنیم حق با تو باشد، چه چیزی عوض می‌شود؟;abbia;hai;avresti;فعل ammettere در معنای فرض کردن با وجه التزامی می‌آید.
 2;Mi promise che ___ il giorno dopo.;به من قول داد که روز بعد می‌آید.;sarebbe venuto;verrà;viene;آینده در گذشته با وجه شرطی گذشته بیان می‌شود.
@@ -881,7 +903,7 @@ const GRAMMAR_Q_BOOKS = {
 4;Il romanzo ___ a quanto pare, ha vinto il premio.;رمان، آن‌طور که پیداست، جایزه را برده است.;,;:;.;جملهٔ معترضه با ویرگول از جملهٔ اصلی جدا می‌شود.
 4;Qui ___ vendono libri usati.;اینجا کتاب دست‌دوم فروخته می‌شود.;si;ci;se;در ساختار si مجهول فعل با مفعول جمع هماهنگ می‌شود.
 5;Il viaggio è stato ___: dodici ore di treno.;سفر بسیار طولانی بود، دوازده ساعت با قطار.;lunghissimo;lungissimo;lungoissimo;در صفت عالی lungo حرف h صدای گ را حفظ می‌کند و lunghissimo می‌شود.
-5;Ha portato un ___ enorme di storia.;یک کتاب گندهٔ تاریخ آورد.;librone;librona;libretta;بزرگ‌ساز با پسوند -one مذکر است، حتی اگر پایه مؤنث باشد.
+5;Ha portato un ___ enorme di storia.;یک کتاب گندهٔ تاریخ آورد.;librone;librona;libretta;بزرگ‌ساز librone با پسوند -one ساخته می‌شود و مذکر است.
 5;Voglio un caffè ___, non una brodaglia.;یک قهوهٔ قهوه می‌خواهم، نه یک آب زیپو.;caffè;caffettino;forte;تکرار اسم بر اصالت و نمونهٔ واقعی تأکید می‌کند.
 5;___ cerca, trova.;هر که بجوید، می‌یابد.;Chi;Che;Quale;ضمیر chi بدون مرجع یعنی هر کسی که.
 5;___ genio! Hai chiuso le chiavi in macchina.;چه نابغه‌ای! کلیدها را در ماشین قفل کردی.;Che;Quale;Come;تعجب اغراق‌آمیز Che genio نشانهٔ کنایه و طنز وارونه است.
@@ -893,10 +915,10 @@ const GRAMMAR_Q_BOOKS = {
 7;La persona ___ parlo è mio fratello.;کسی که درباره‌اش حرف می‌زنم برادرم است.;di cui;che;di che;پس از حرف اضافه ضمیر موصولی cui می‌آید، نه che.
 7;___ sorellina ascolta sempre le fiabe.;خواهر کوچولویم همیشه به قصه‌ها گوش می‌دهد.;La mia;Mia;Le mie;خویشاوند با پسوند کوچک‌ساز حرف تعریف می‌گیرد.
 7;Andiamo ___ letto, è tardi.;برویم بخوابیم، دیر است.;a;al;dal;عبارت ثابت andare a letto بدون حرف تعریف است.
-7;Quando ___ la lettera, capì tutto.;وقتی نامه را خوانده بود، همه‌چیز را فهمید.;ebbe letto;aveva letto;avesse letto;در روایت ادبی گذشتهٔ بعید دور پیش از passato remoto می‌آید.
+7;Quando ___ la lettera, capì tutto.;وقتی نامه را خوانده بود، همه‌چیز را فهمید.;ebbe letto;avrà letto;avesse letto;در روایت ادبی گذشتهٔ بعید دور پیش از passato remoto می‌آید.
 7;___ stanco, andò a letto presto.;چون خسته بود، زود به رختخواب رفت.;Essendo;Essere;Era;جملهٔ وابستهٔ ضمنی با gerundio علت را بیان می‌کند.
-8;Il giudice ha fatto leggere la sentenza ___ funzionario.;قاضی داد حکم را یک کارمند دادگاه بخواند.;a un;da un;di un;در ساختار سببی وقتی مصدر مفعول دارد انجام‌دهنده با a می‌آید.
-8;Ha ___ un reato grave.;مرتکب جرم سنگینی شده است.;commesso;compiuto;svolto;هم‌نشینی ثابت commettere un reato است.
+8;Il giudice ha fatto leggere la sentenza ___ funzionario.;قاضی داد حکم را یک کارمند دادگاه بخواند.;a un;con un;di un;در ساختار سببی وقتی مصدر مفعول دارد انجام‌دهنده با a می‌آید.
+8;Ha ___ un reato grave.;مرتکب جرم سنگینی شده است.;commesso;preso;svolto;هم‌نشینی ثابت commettere un reato است.
 8;Nonostante le difficoltà, il progetto è andato ___.;با وجود دشواری‌ها پروژه پیش رفت.;avanti;fuori;giù;فعل عبارتی andare avanti یعنی ادامه یافتن و پیش رفتن.
 8;È uno ___ dichiarato: odia gli stranieri.;او یک بیگانه‌ستیز آشکار است و از خارجی‌ها متنفر است.;xenofobo;xenofobia;xenofobico;پسوند -fobo برای شخص است و -fobia نام خود پدیده است.
 8;La pressione troppo bassa si chiama ___.;فشار خون بیش از حد پایین کم‌فشاری نام دارد.;ipotensione;ipertensione;antitensione;پیشوند یونانی ipo- یعنی کمتر از حد معمول.
@@ -917,8 +939,8 @@ function nounQs(book, n) {
   shuffleArr(BOOK_WORDS[book].filter(w => w.lesson === n && w.type.startsWith("اسم"))).forEach(w => {
     if (out.length >= 4) return;
     const p = String(w.note).match(/جمع:\s*(i|gli|le) ([^،؛(·\/]+)/);
-    if (p && out.length % 2) out.push({ key:"n:" + w.id + ":plur", it:w.it + " → ?", fa:"جمع کدام است؟",
-      a:p[1] + " " + p[2].trim(), o:["i","gli","le"].map(x => x + " " + p[2].trim()), why:"حرف تعریف جمع: " + p[1] });
+    if (p && out.length % 2) out.push({ key:"n:" + w.id + ":plur", it:w.it + " → ?", fa:"حرف تعریف جمع کدام است؟",
+      a:p[1] + " " + p[2].trim(), o:["i","gli","le"].map(x => x + " " + p[2].trim()), why:"جمع: " + p[1] + " " + p[2].trim() });
     else { const m = w.it.match(/^(il |lo |la |l')(.+)$/);
       if (m) out.push({ key:"n:" + w.id + ":art", it:"___ " + m[2], fa:w.fa, a:m[1].trim(), o:["il","lo","la","l'"], why:w.it }); }
   });
@@ -970,7 +992,7 @@ function newQuiz(lesson) {
   const pool = curWords().filter(w => lesson === 0 || w.lesson === lesson);
   const shuffled = pool.slice().sort(() => Math.random() - 0.5).slice(0, 10);
   const questions = shuffled.map((w, i) => {
-    const others = pool.filter(o => o.id !== w.id && o.fa !== w.fa).sort(() => Math.random() - 0.5).slice(0, 3);
+    const others = pool.filter(o => o.id !== w.id && o.fa !== w.fa && o.it !== w.it).sort(() => Math.random() - 0.5).slice(0, 3);
     return { w, reverse: i % 3 === 2, options: [w].concat(others).sort(() => Math.random() - 0.5) };
   });
   quiz = { lesson, questions, idx:0, picked:null, score:0 };
@@ -1015,7 +1037,7 @@ function meHtml() {
   const known = knownSet();
   const pct = totalPct(book);
   const ring = 2 * Math.PI * 52;
-  let h = '<div style="display:flex;flex-direction:column;gap:16px">' +
+  let h = grammarChipsHtml() + '<div style="display:flex;flex-direction:column;gap:16px">' +
     '<div class="glass card" style="text-align:center"><div style="position:relative;margin:0 auto;width:128px;height:128px">' +
     '<svg style="width:100%;height:100%;transform:rotate(-90deg)" viewBox="0 0 128 128" aria-hidden="true">' +
     '<circle cx="64" cy="64" r="52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="11"/>' +
@@ -1108,7 +1130,7 @@ function render() {
     f.text().then(t => {
       const data = JSON.parse(t);
       if (!data || !Array.isArray(data.known)) throw new Error("bad");
-      S = Object.assign({ known:[], review:[], xp:0, streak:0, goal:15, todayCount:0, lastDay:"" }, data);
+      S = sanitizeState(Object.assign({ known:[], review:[], xp:0, streak:0, goal:15, todayCount:0, lastDay:"" }, data));
       if (S.lastDay !== todayStr()) S.todayCount = 0;
       save(); render();
       const m = document.getElementById("backup-msg"); if (m) m.textContent = "پشتیبان وارد شد و پیشرفت برگشت.";
@@ -1180,10 +1202,10 @@ document.addEventListener("click", e => {
   else if (act === "words-lesson") { wordsLesson = Number(btn.dataset.lesson); wordsShowAll = false; render(); }
   else if (act === "show-all") { wordsShowAll = true; render(); }
   else if (act === "random-study") {
-    const q = wordsQ.trim().toLowerCase();
+    const q = normQ(wordsQ);
     const filtered = curWords().filter(w => (wordsLesson === 0 || w.lesson === wordsLesson) &&
-      (!q || w.it.toLowerCase().includes(q) || w.fa.includes(wordsQ.trim())));
-    session = { title: wordsLesson ? "درس " + faNum(wordsLesson) : "مرور همه",
+      (!q || normQ(w.it).includes(q) || normQ(w.fa).includes(q)));
+    session = { title: q ? "نتایج جست‌وجو" : wordsLesson ? "درس " + faNum(wordsLesson) : "مرور همه",
       words: filtered.slice().sort(() => Math.random() - 0.5).slice(0, 15) };
     flash = { idx:0, flipped:false, finished:false }; window.scrollTo(0,0); render();
   }
@@ -1202,7 +1224,7 @@ document.addEventListener("click", e => {
     if (quiz.picked) return;
     const qid = quiz.questions[quiz.idx].w.id;
     quiz.picked = btn.dataset.id;
-    touchDay(); countToday("quiz:" + qid);
+    touchDay(); countToday("w:" + qid);
     if (quiz.picked === qid) {
       quiz.score += 1;
       if (!Array.isArray(S.qxp)) S.qxp = [];
