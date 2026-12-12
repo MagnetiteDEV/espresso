@@ -146,6 +146,13 @@ const DATA = {"lessons":[{"n":1,"title":"Primi contatti","fa":"اولین تما
 <script>
 "use strict";
 const LESSONS = DATA.lessons, WORDS = DATA.words, GRAMMAR = DATA.grammar;
+/* ---- content corrections (patch 1) ---- */
+const fixCard = (l, i, o) => { if (GRAMMAR[l] && GRAMMAR[l][i]) Object.assign(GRAMMAR[l][i], o); };
+fixCard(1, 3, { title:"حرف تعریف il / lo / la / l'", body:"مذکر معمولاً il (il libro). مذکرِ شروع‌شده با s+همخوان، z، gn، ps یا y مقدار lo می‌گیرد (lo studente، lo zaino). مؤنث la (la casa). پیش از صدادار، lo و la می‌شوند l' (l'amico، l'amica)." });
+fixCard(3, 1, { body:"مذکر جمع i و مؤنث جمع le. مذکر جمع پیش از صدادار، s+همخوان، z، gn، ps یا y می‌شود gli: gli amici، gli studenti، gli zaini." });
+fixCard(6, 0, { title:"صفت‌های -co / -ca و -go / -ga", body:"صفت‌های مذکر -co گاهی -chi و گاهی -ci می‌شوند (bianco→bianchi، simpatico→simpatici) و -go معمولاً -ghi (lungo→lunghi). مؤنث‌های -ca و -ga در جمع -che و -ghe می‌شوند (stanca→stanche، lunga→lunghe).", examples:[["bianchi","سفیدها"],["simpatici","دوست‌داشتنی‌ها"],["stanche","خسته‌ها (زن)"],["lunghe","بلندها"]] });
+if (GRAMMAR[6] && !GRAMMAR[6].some(c => c.title.startsWith("جمع اسم‌های -co")))
+  GRAMMAR[6].push({ title:"جمع اسم‌های -co/-go و -ca/-ga", body:"مذکرهای -co گاهی -chi و گاهی -ci می‌گیرند (fuoco→fuochi، amico→amici). -go معمولاً -ghi می‌شود. مؤنث‌های -ca و -ga در جمع -che و -ghe می‌شوند.", examples:[["gli alberghi","هتل‌ها"],["gli amici","دوستان"],["le amiche","دوستان (زن)"]] });
 /* GlassIcons palette, cycled across the path nodes */
 const PALETTE = [
  { id:"blue",   fa:"آبی",        solid:"hsl(218,92%,58%)", grad:"linear-gradient(135deg,hsl(214,95%,66%),hsl(226,80%,50%))" },
@@ -215,10 +222,23 @@ const KEY = "espresso-progress-v1";
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); };
 let S = { known:[], review:[], xp:0, streak:0, goal:15, todayCount:0, lastDay:"" };
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
-if (S.lastDay !== todayStr()) { S.todayCount = 0; }
+if (S.lastDay && S.lastDay !== todayStr()) {
+  S.todayCount = 0;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yStr = y.getFullYear() + "-" + (y.getMonth()+1) + "-" + y.getDate();
+  if (S.lastDay !== yStr) S.streak = 0;
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 save();
 const knownSet = () => new Set(S.known);
+/* daily-goal counter: each item counts once per day, repeats do not farm it */
+function countToday(key) {
+  const t = todayStr();
+  if (S.cdDay !== t) { S.cdDay = t; S.cd = []; }
+  if (!Array.isArray(S.cd)) S.cd = [];
+  if (S.cd.includes(key)) return false;
+  S.cd.push(key); S.todayCount += 1; return true;
+}
 function touchDay() {
   const t = todayStr();
   if (S.lastDay === t) return;
@@ -229,12 +249,15 @@ function touchDay() {
 }
 function markWord(id, status) {
   touchDay();
-  const wasKnown = S.known.includes(id);
+  if (!Array.isArray(S.got)) S.got = S.known.slice();
   S.known = S.known.filter(x => x !== id);
   S.review = S.review.filter(x => x !== id);
-  if (status === "known") { S.known.push(id); if (!wasKnown) S.xp += 5; }
-  if (status === "review") S.review.push(id);
-  S.todayCount += 1;
+  if (status === "known") {
+    S.known.push(id);
+    if (!S.got.includes(id)) { S.got.push(id); S.xp += 5; }
+    countToday("w:" + id);
+  }
+  if (status === "review") { S.review.push(id); countToday("w:" + id); }
   save();
 }
 
@@ -279,7 +302,7 @@ function speak(text) {
   try {
     const synth = window.speechSynthesis; if (!synth) return;
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(String(text).replace(/[!?]/g, ""));
+    const u = new SpeechSynthesisUtterance(String(text));
     u.lang = "it-IT"; u.rate = 0.9; u.pitch = 1.05;
     const v = pickVoice(); if (v) u.voice = v;
     synth.speak(u);
@@ -295,7 +318,7 @@ let tab = "path", session = null, grammarLesson = null;
 let wordsLesson = 0, wordsQ = "", wordsShowAll = false;
 let flash = { idx:0, flipped:false, finished:false };
 let slideIdx = 0;
-let quiz = null;
+let quiz = null, gx = null;
 let confirmReset = false;
 
 const progressBar = (pct, label) =>
@@ -304,8 +327,16 @@ const tinted = plate => 'style="background-image:linear-gradient(120deg,rgba(14,
 const nodeHtml = (plate, iconName, cls, size) =>
  '<span class="node-wrap ' + (cls||"") + '" style="--plate:' + plate + '" aria-hidden="true"><span class="node-plate" style="background:' + plate + '"></span><span class="node-glass">' + icon(iconName, size||34) + '</span></span>';
 
+const grammarBest = n => (S.gb && S.gb[n]) || 0;
+const lessonVocabPct = n => { const ws = WORDS.filter(w => w.lesson === n), k = knownSet();
+  return ws.length ? 100 * ws.filter(w => k.has(w.id)).length / ws.length : 0; };
+const lessonPct = n => Math.round(0.7 * lessonVocabPct(n) + 0.3 * grammarBest(n));
+const grammarAvgPct = () => LESSONS.reduce((s, l) => s + grammarBest(l.n), 0) / LESSONS.length;
+const vocabPct = () => 100 * S.known.length / WORDS.length;
+const totalPct = () => Math.round(0.7 * vocabPct() + 0.3 * grammarAvgPct());
+
 function headerHtml() {
-  const pct = Math.round(S.known.length / WORDS.length * 100);
+  const pct = totalPct();
   return '<header><div class="wrap" style="padding:0"><div class="app-title">Espresso</div>' +
   '<div class="stats">' +
    '<span class="stat" aria-label="روزهای پیاپی ' + S.streak + '">' + icon("flame",22) + '<b>' + S.streak + '</b></span>' +
@@ -316,7 +347,7 @@ function headerHtml() {
 }
 function navHtml() {
   const items = [["path","home","مسیر"],["words","layers","لغات"],["grammar","folder","گرامر"],["quiz","zap","آزمون"],["me","user","من"]];
-  const active = (!session && grammarLesson === null) ? tab : "";
+  const active = (!session && !gx && grammarLesson === null) ? tab : "";
   return '<nav class="bottom" aria-label="منوی اصلی"><div class="nav-bar">' + items.map(([k,ic,label]) =>
     '<button type="button" class="nav-btn glass-btn' + (active===k ? " sel" : "") + '" data-act="tab" data-tab="' + k + '" aria-label="' + label + '"' + (active===k ? ' aria-current="page"' : '') + '>' + icon(ic,25) + '</button>'
   ).join("") + '</div></nav>';
@@ -333,7 +364,7 @@ function pathHtml() {
   LESSONS.forEach((lesson, li) => {
     const words = WORDS.filter(w => w.lesson === lesson.n);
     const done = words.filter(w => known.has(w.id)).length;
-    const pct = words.length ? done / words.length * 100 : 0;
+    const pct = lessonPct(lesson.n);
     const chunks = [];
     for (let i = 0; i < words.length; i += 10) chunks.push(words.slice(i, i + 10));
     h += '<section aria-label="درس ' + lesson.n + ' ' + esc(lesson.title) + '" style="margin-bottom:16px">' +
@@ -344,7 +375,7 @@ function pathHtml() {
         nodeHtml(lessonColor(li, cur).grad, LESSON_ICONS[li] || "star", "", 36) +
       '</div>' +
       '<div class="progress-row">' + progressBar(pct, "پیشرفت درس " + lesson.n) + '<b class="pct">' + Math.round(pct) + '%</b></div>' +
-      '<p class="learned">' + faNum(done) + ' از ' + faNum(words.length) + ' لغت یاد گرفته شده</p>' +
+      '<p class="learned">' + faNum(done) + ' از ' + faNum(words.length) + ' لغت یاد گرفته شده · گرامر ' + faNum(grammarBest(lesson.n)) + '٪</p>' +
       '<div class="lesson-actions">' +
         '<button type="button" class="glass glass-btn" ' + tinted(lessonColor(li, cur).grad) + ' data-act="grammar" data-lesson="' + lesson.n + '">' + icon("grad",21) + ' گرامر درس</button>' +
         '<button type="button" class="glass glass-btn" ' + tinted(nextColor(lessonColor(li, cur)).grad) + ' data-act="words" data-lesson="' + lesson.n + '">' + icon("book",21) + ' فهرست لغات</button>' +
@@ -446,7 +477,7 @@ function grammarFoldersHtml() {
       '<span class="folder-paper" aria-hidden="true"><span class="paper-line" style="width:75%"></span><span class="paper-line l2" style="width:50%"></span><span class="paper-line l2" style="width:66%"></span></span>' +
       '<span class="folder-front"><span class="it" style="display:block;font-size:16px;font-weight:700;line-height:1.4">' + esc(lesson.title) + '</span>' +
       '<span style="display:block;font-size:15px;color:rgba(255,255,255,.9)">' + esc(lesson.fa) + ' · ' + faNum((GRAMMAR[lesson.n]||[]).length) + ' کارت</span>' +
-      '<span class="it" style="margin-top:4px;display:block;font-size:14px;font-weight:600">' + pct + '%</span></span></button>';
+      '<span style="margin-top:4px;display:block;font-size:14px;font-weight:600">لغت ' + faNum(pct) + '٪ · تمرین ' + faNum(grammarBest(lesson.n)) + '٪</span></span></button>';
   });
   return h + '</div>';
 }
@@ -477,7 +508,102 @@ function grammarSlidesHtml() {
     '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx===0 ? ";opacity:.4" : "") + '" data-act="slide-prev" aria-label="کارت قبلی"' + (slideIdx===0 ? " disabled" : "") + '>' + icon("chevR",20) + ' قبلی</button>' +
     '<div style="display:flex;gap:6px" aria-hidden="true">' + slides.map((_, i) =>
       '<span class="dot" style="width:' + (i===slideIdx ? 22 : 10) + 'px;background:' + (i===slideIdx ? accent().solid : "rgba(255,255,255,.4)") + '"></span>').join("") + '</div>' +
-    '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx>=slides.length-1 ? ";opacity:.4" : "") + '" data-act="slide-next" aria-label="کارت بعدی"' + (slideIdx>=slides.length-1 ? " disabled" : "") + '>بعدی ' + icon("chevL",20) + '</button></div>';
+    '<button type="button" class="glass glass-btn" style="display:flex;align-items:center;gap:4px;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700' + (slideIdx>=slides.length-1 ? ";opacity:.4" : "") + '" data-act="slide-next" aria-label="کارت بعدی"' + (slideIdx>=slides.length-1 ? " disabled" : "") + '>بعدی ' + icon("chevL",20) + '</button></div>' +
+    '<button type="button" class="glass glass-btn big-btn" style="margin-top:20px" ' + tinted(accent().grad) + ' data-act="gx-start">تمرین گرامر این درس</button>';
+  return h;
+}
+
+/* ---- grammar exercise (patch 1): fixed questions + article/plural from the lesson's nouns ---- */
+const GRAMMAR_Q = `1;Io ___ Marco.;من مارکو هستم.;sono;sei;è;با io از essere شکل sono می‌آید.
+1;Tu ___ un telefono?;تلفن داری؟;hai;ha;ho;با tu از avere شکل hai می‌آید.
+1;___ zaino;کوله;lo;il;la;پیش از z مذکر lo می‌گیرد.
+1;Come ti ___?;اسمت چیست؟;chiami;chiamo;chiama;با ti شکل chiami می‌آید.
+2;___ parlo italiano.;ایتالیایی حرف نمی‌زنم.;Non;No;Niente;برای منفی‌کردن فعل non پیش از آن می‌آید.
+2;Abito ___ Roma.;در رم زندگی می‌کنم.;a;in;di;برای شهر a.
+2;___ amica;یک دوست (زن);un';un;uno;مؤنثِ شروع‌شده با صدادار un' می‌گیرد.
+2;Studio ___ Italia.;در ایتالیا درس می‌خوانم.;in;a;da;برای کشور in.
+3;un libro, due ___;دو کتاب;libri;libre;libro;جمع ‎-o می‌شود ‎-i.
+3;___ studenti;دانشجوها;gli;i;le;پیش از s+همخوان gli.
+3;Il caffè è ___.;قهوه خوشمزه است.;buono;bene;buona;صفت است و caffè مذکر.
+3;___ pizze?;چند تا پیتزا؟;Quante;Quanti;Quanto;pizze مؤنث جمع است.
+4;Mi ___ i libri.;کتاب دوست دارم.;piacciono;piace;piaci;فاعل جمع است.
+4;Mi ___ il calcio.;فوتبال دوست دارم.;piace;piacciono;piaccio;فاعل مفرد است.
+4;Non studio. — ___ io.;من هم نه.;Neanche;Anche;Mai;در جملهٔ منفی neanche.
+4;Non guardo ___ la TV.;هرگز تلویزیون نمی‌بینم.;mai;sempre;spesso;non … mai یعنی هرگز.
+5;la chiave ___ camera;کلید اتاق;della;del;dello;di + la = della.
+5;Vado ___ mare.;به دریا می‌روم.;al;alla;allo;a + il = al.
+5;da lunedì ___ venerdì;از دوشنبه تا جمعه;a;in;per;الگوی da … a.
+5;Quanto ___ la camera?;قیمت اتاق چقدر است؟;costa;costo;costano;فاعل مفرد است.
+6;un'amica, due ___;دو دوست (زن);amiche;amice;amici;مؤنث ‎-ca می‌شود ‎-che.
+6;___ molti negozi.;مغازه‌های زیادی هست.;Ci sono;C'è;È;برای جمع ci sono.
+6;Ci sono ___ persone.;آدم‌های زیادی هست.;molte;molto;molti;پیش از اسم هماهنگ می‌شود.
+6;Io ___ partire.;باید بروم.;devo;deve;devi;صرف dovere برای io.
+7;Il mare è ___.;دریا بسیار زیباست.;bellissimo;bellissima;molto bellissimo;mare مذکر است و ‎-issimo خودش «بسیار» دارد.
+7;___ i giorni;هر روز;tutti;tutto;tutte;giorni مذکر جمع است.
+7;Non conosco ___.;کسی را نمی‌شناسم.;nessuno;niente;mai;nessuno برای شخص است.
+7;Resto qualche ___.;چند روزی می‌مانم.;giorno;giorni;giornate;بعد از qualche اسم مفرد می‌آید.
+8;un chilo ___ mele;یک کیلو سیب;di;delle;da;بعد از مقدار di.
+8;Le mele? ___ prendo.;سیب‌ها را برمی‌دارم.;Le;Li;La;مؤنث جمع: le.
+8;Quante mele vuoi? ___ voglio tre.;سه تا می‌خواهم.;Ne;Le;Ci;ne یعنی «از آن‌ها».
+8;In Italia ___ mangia bene.;در ایتالیا خوب غذا می‌خورند.;si;ci;ne;ساخت غیرشخصی با si.
+9;Io ___ alzo alle sette.;ساعت هفت بلند می‌شوم.;mi;si;ti;ضمیر io: mi.
+9;Noi ___ svegliamo presto.;زود بیدار می‌شویم.;ci;si;vi;ضمیر noi: ci.
+9;___ la doccia la mattina.;صبح دوش می‌گیرم.;Faccio;Prendo;Sono;اصطلاح fare la doccia.
+9;Prima faccio colazione, ___ esco.;اول صبحانه، بعد بیرون.;poi;prima;mai;poi ترتیب را نشان می‌دهد.
+10;___ madre si chiama Sara.;مادرم سارا نام دارد.;Mia;La mia;Il mio;خویشاوند مفرد حرف تعریف نمی‌گیرد.
+10;___ sorelle;خواهرانم;le mie;mie;i miei;در جمع حرف تعریف برمی‌گردد.
+10;Lei si è ___.;او لباس پوشید.;vestita;vestito;vestire;با essere اسم مفعول هماهنگ می‌شود.
+10;Resto a casa ___ piove.;در خانه می‌مانم چون باران می‌بارد.;perché;siccome;ma;siccome اول جمله می‌آید؛ وسط جمله perché.`.split("\n").map(s => s.split(";"));
+const shuffleArr = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function nounQs(n) {
+  const out = [];
+  shuffleArr(WORDS.filter(w => w.lesson === n && w.type.startsWith("اسم"))).forEach(w => {
+    if (out.length >= 4) return;
+    const p = String(w.note).match(/جمع:\s*(i|gli|le) ([^،؛(·\/]+)/);
+    if (p && out.length % 2) out.push({ key:"n:" + w.id + ":plur", it:w.it + " → ?", fa:"جمع کدام است؟",
+      a:p[1] + " " + p[2].trim(), o:["i","gli","le"].map(x => x + " " + p[2].trim()), why:"حرف تعریف جمع: " + p[1] });
+    else { const m = w.it.match(/^(il |lo |la |l')(.+)$/);
+      if (m) out.push({ key:"n:" + w.id + ":art", it:"___ " + m[2], fa:w.fa, a:m[1].trim(), o:["il","lo","la","l'"], why:w.it }); }
+  });
+  return out;
+}
+function startGrammarQuiz(n) {
+  const fixed = GRAMMAR_Q.filter(q => +q[0] === n)
+    .map(q => ({ key:"q" + n + ":" + q[1], it:q[1], fa:q[2], a:q[3], o:q.slice(3, 6), why:q[6] }));
+  gx = { n, i:0, score:0, pick:null,
+    list: shuffleArr(fixed.concat(nounQs(n))).map(q => Object.assign(q, { o:shuffleArr(q.o) })) };
+}
+function saveGrammarBest() {
+  if (!gx || !gx.list.length) return;
+  S.gb = S.gb || {};
+  S.gb[gx.n] = Math.max(grammarBest(gx.n), Math.round(100 * gx.score / gx.list.length));
+  save();
+}
+function grammarQuizHtml() {
+  const q = gx.list[gx.i];
+  const head = '<div class="row" style="margin-bottom:16px">' +
+    '<button type="button" class="glass glass-btn icon-btn" data-act="gx-close" aria-label="خروج از تمرین گرامر">' + icon("x",22) + '</button>' +
+    '<div><p style="font-size:14px;color:rgba(255,255,255,.8)">تمرین گرامر درس ' + faNum(gx.n) + '</p></div>' +
+    '<b class="pct" style="margin-inline-start:auto">' + Math.min(gx.i + 1, gx.list.length) + '/' + gx.list.length + '</b></div>';
+  if (!q) return head + '<div class="glass card" style="text-align:center">' +
+    '<span style="margin:0 auto 16px;display:flex;width:80px;height:80px;align-items:center;justify-content:center;border-radius:26px;background:' + accent().grad + '">' + icon("trophy",40,1.7) + '</span>' +
+    '<h2 class="headword">' + faNum(gx.score) + ' از ' + faNum(gx.list.length) + ' درست</h2>' +
+    '<p class="pair muted" style="margin-top:8px">بهترین نتیجهٔ این درس: ' + faNum(grammarBest(gx.n)) + '٪</p>' +
+    '<button type="button" class="glass glass-btn big-btn" style="margin-top:24px" ' + tinted(accent().grad) + ' data-act="gx-again">تمرین دوباره</button>' +
+    '<button type="button" class="glass glass-btn big-btn" style="margin-top:12px" data-act="gx-close">برگشت</button></div>';
+  let h = head + progressBar(100 * gx.i / gx.list.length, "پیشرفت تمرین گرامر") +
+    '<div class="glass card" style="margin-top:16px;text-align:center"><p class="it headword">' + esc(q.it) + '</p>' +
+    '<p class="pair muted" style="margin-top:8px">' + esc(q.fa) + '</p></div><div style="margin-top:16px;display:grid;gap:10px">';
+  h += q.o.map((o, k) => {
+    const style = gx.pick === null ? "" : o === q.a ? tinted(accent().grad) : k === gx.pick ? tinted(GREY) : "";
+    return '<button type="button" class="glass glass-btn opt it pair" ' + style +
+      ' data-act="gx-pick" data-k="' + k + '"' + (gx.pick === null ? "" : " disabled") + '>' + esc(o) + '</button>';
+  }).join("") + '</div>';
+  if (gx.pick !== null)
+    h += '<div class="glass-soft" style="margin-top:16px;border-radius:24px;padding:16px;text-align:center" role="status">' +
+      '<p class="pair" style="font-weight:700">' + (q.o[gx.pick] === q.a ? "درست است! آفرین" : "پاسخ درست: " + esc(q.a)) + '</p>' +
+      '<p class="pair" style="margin-top:4px;color:rgba(255,255,255,.9)">' + esc(q.why) + '</p>' +
+      '<button type="button" class="glass glass-btn" style="margin-top:16px;width:100%;border-radius:18px;padding:12px;font-size:17px;font-weight:700" ' + tinted(accent().grad) + ' data-act="gx-next">سؤال بعدی</button></div>';
   return h;
 }
 
@@ -528,7 +654,7 @@ function quizHtml() {
 
 function meHtml() {
   const known = knownSet();
-  const pct = S.known.length / WORDS.length * 100;
+  const pct = totalPct();
   const ring = 2 * Math.PI * 52;
   let h = '<div style="display:flex;flex-direction:column;gap:16px">' +
     '<div class="glass card" style="text-align:center"><div style="position:relative;margin:0 auto;width:128px;height:128px">' +
@@ -537,6 +663,7 @@ function meHtml() {
     '<circle cx="64" cy="64" r="52" fill="none" stroke="' + accent().solid + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + ring + '" stroke-dashoffset="' + (ring * (1 - pct/100)) + '"/></svg>' +
     '<span class="it" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800">' + Math.round(pct) + '%</span></div>' +
     '<p class="pair" style="margin-top:12px">' + faNum(S.known.length) + ' از ' + faNum(WORDS.length) + ' لغت را بلدی</p>' +
+    '<p class="pair muted">لغت ' + faNum(Math.round(vocabPct())) + '٪ · گرامر ' + faNum(Math.round(grammarAvgPct())) + '٪</p>' +
     '<p class="pair muted">' + icon("flame",18) + ' ' + faNum(S.streak) + ' روز پیاپی · ' + icon("gem",18) + ' <span class="it">' + S.xp + '</span> امتیاز · ' + icon("heart",18) + ' ' + faNum(S.review.length) + ' برای مرور</p></div>' +
     '<section class="glass section" aria-label="رنگ تم"><h3 class="pair" style="font-weight:700">رنگ تم</h3>' +
     '<p class="pair" style="margin-top:4px;color:rgba(255,255,255,.9)">رنگ گرهٔ فعلی، نوار پیشرفت و دکمه‌ها را عوض می‌کند.</p>' +
@@ -548,10 +675,11 @@ function meHtml() {
     '<input type="range" min="5" max="100" step="5" value="' + S.goal + '" aria-label="هدف روزانه لغت" class="glass-range" id="goal-range">' +
     '<p style="margin:8px 0;font-size:15px;color:rgba(255,255,255,.85)">امروز ' + faNum(S.todayCount) + ' تمرین انجام داده‌ای.</p>' +
     progressBar(S.todayCount / Math.max(1, S.goal) * 100, "پیشرفت هدف امروز") + '</section>' +
+    (S.review.length ? '<button type="button" class="glass glass-btn big-btn" ' + tinted(accent().grad) + ' data-act="gx-review">مرور لغت‌های بلد نیستم (' + faNum(S.review.length) + ')</button>' : '') +
     '<section class="glass section" aria-label="پیشرفت درس‌ها"><h3 class="pair" style="margin-bottom:12px;font-weight:700">پیشرفت درس‌ها</h3><div style="display:flex;flex-direction:column;gap:12px">' +
     LESSONS.map((lesson, li) => {
       const words = WORDS.filter(w => w.lesson === lesson.n);
-      const p = words.filter(w => known.has(w.id)).length / words.length * 100;
+      const p = lessonPct(lesson.n);
       return '<div class="row"><span style="display:flex;width:40px;height:40px;flex-shrink:0;align-items:center;justify-content:center;border-radius:14px;font-size:15px;font-weight:700;background:' + lessonColor(li, currentPos()).grad + '"><span class="it">' + lesson.n + '</span></span>' +
         '<div style="min-width:0;flex:1"><p class="it" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600">' + esc(lesson.title) + '</p>' +
         progressBar(p, "پیشرفت " + lesson.title) + '</div><b class="it" style="width:48px;text-align:end;font-size:16px">' + Math.round(p) + '%</b></div>';
@@ -587,6 +715,7 @@ function meHtml() {
 
 function render() {
   const main = session ? flashHtml()
+    : gx ? grammarQuizHtml()
     : grammarLesson !== null ? grammarSlidesHtml()
     : tab === "path" ? pathHtml()
     : tab === "words" ? wordsHtml()
@@ -626,8 +755,15 @@ function render() {
   if (row) {
     if (slideIdx > 0 && row.children[slideIdx]) row.children[slideIdx].scrollIntoView({ inline:"center", block:"nearest" });
     row.addEventListener("scroll", () => {
-      const i = Math.round(Math.abs(row.scrollLeft) / (row.clientWidth * 0.88));
-      if (i !== slideIdx && i < (GRAMMAR[grammarLesson]||[]).length) { slideIdx = i; }
+      const mid = row.getBoundingClientRect().left + row.clientWidth / 2;
+      const d = [...row.children].map(c => { const r = c.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid); });
+      slideIdx = d.indexOf(Math.min(...d));
+      document.querySelectorAll(".dot").forEach((e, i) => {
+        e.style.width = (i === slideIdx ? 22 : 10) + "px";
+        e.style.background = i === slideIdx ? accent().solid : "rgba(255,255,255,.4)";
+      });
+      const pctEl = document.querySelector("main .wrap .pct");
+      if (pctEl) pctEl.textContent = (slideIdx + 1) + "/" + d.length;
     }, { passive:true });
   }
 }
@@ -641,9 +777,9 @@ document.addEventListener("click", e => {
     try { localStorage.setItem(THEME_KEY, themeId); } catch(e) {}
     applyAccent(); render();
   }
-  else if (act === "tab") { tab = btn.dataset.tab; session = null; grammarLesson = null; window.scrollTo(0,0); render(); }
+  else if (act === "tab") { tab = btn.dataset.tab; session = null; gx = null; grammarLesson = null; window.scrollTo(0,0); render(); }
   else if (act === "grammar") { grammarLesson = Number(btn.dataset.lesson); slideIdx = 0; window.scrollTo(0,0); render(); }
-  else if (act === "close-grammar") { grammarLesson = null; render(); }
+  else if (act === "close-grammar") { grammarLesson = null; gx = null; render(); }
   else if (act === "words") { wordsLesson = Number(btn.dataset.lesson); wordsShowAll = false; tab = "words"; window.scrollTo(0,0); render(); }
   else if (act === "chunk") {
     const lesson = LESSONS[Number(btn.dataset.lesson) - 1];
@@ -653,7 +789,13 @@ document.addEventListener("click", e => {
   }
   else if (act === "close-session") { session = null; render(); }
   else if (act === "restart-session") { flash = { idx:0, flipped:false, finished:false }; render(); }
-  else if (act === "flip") { flash.flipped = true; render(); }
+  else if (act === "flip") {
+    flash.flipped = true;
+    const flipEl = btn.closest(".flip");
+    if (flipEl) { flipEl.classList.add("flipped");
+      const back = flipEl.querySelector(".flip-back"); if (back) back.setAttribute("aria-hidden", "false");
+    } else render();
+  }
   else if (act === "speak") { speak(btn.dataset.text); }
   else if (act === "mark") {
     const w = session.words[flash.idx];
@@ -685,11 +827,40 @@ document.addEventListener("click", e => {
   else if (act === "quiz-restart") { newQuiz(quiz.lesson); render(); }
   else if (act === "quiz-pick") {
     if (quiz.picked) return;
+    const qid = quiz.questions[quiz.idx].w.id;
     quiz.picked = btn.dataset.id;
-    if (quiz.picked === quiz.questions[quiz.idx].w.id) {
-      quiz.score += 1; touchDay(); S.xp += 5; S.todayCount += 1; save();
+    touchDay(); countToday("quiz:" + qid);
+    if (quiz.picked === qid) {
+      quiz.score += 1;
+      if (!Array.isArray(S.qxp)) S.qxp = [];
+      if (!S.qxp.includes(qid)) { S.qxp.push(qid); S.xp += 5; }
+    } else {
+      S.known = S.known.filter(x => x !== qid);
+      if (!S.review.includes(qid)) S.review.push(qid);
     }
-    render();
+    save(); render();
+  }
+  else if (act === "gx-start") { startGrammarQuiz(grammarLesson); window.scrollTo(0,0); render(); }
+  else if (act === "gx-again") { startGrammarQuiz(gx.n); window.scrollTo(0,0); render(); }
+  else if (act === "gx-close") { gx = null; window.scrollTo(0,0); render(); }
+  else if (act === "gx-next") { gx.i += 1; gx.pick = null; if (gx.i >= gx.list.length) saveGrammarBest(); render(); }
+  else if (act === "gx-pick") {
+    if (!gx || gx.pick !== null) return;
+    gx.pick = Number(btn.dataset.k);
+    const q = gx.list[gx.i];
+    touchDay(); countToday("gx:" + q.key);
+    if (q.o[gx.pick] === q.a) {
+      gx.score += 1;
+      if (!Array.isArray(S.gxq)) S.gxq = [];
+      if (!S.gxq.includes(q.key)) { S.gxq.push(q.key); S.xp += 2; }
+    }
+    if (gx.i === gx.list.length - 1) saveGrammarBest();
+    save(); render();
+  }
+  else if (act === "gx-review") {
+    session = { title:"مرور لغت‌ها", words: shuffleArr(WORDS.filter(w => S.review.includes(w.id))).slice(0, 15) };
+    flash = { idx:0, flipped:false, finished:false };
+    window.scrollTo(0,0); render();
   }
   else if (act === "quiz-next") { quiz.picked = null; quiz.idx += 1; render(); }
   else if (act === "export") {
