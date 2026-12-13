@@ -164,6 +164,11 @@ button:disabled{cursor:not-allowed}
 .nav-btn.sel{background:transparent;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.path .node-glass,.path .node-current .node-glass{animation:none}}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 34% at 82% 0%,rgba(43,92,230,.20),transparent 70%),radial-gradient(55% 30% at 12% 100%,rgba(176,58,110,.16),transparent 70%)}
+/* reference tile: one hue, glowing centre, near-black edges, lighter same-hue plate */
+.path .node-plate{background:color-mix(in srgb,var(--solid,#888) 82%,white 18%) !important}
+.path .node-glass{background:radial-gradient(105% 105% at 42% 44%,color-mix(in srgb,var(--solid,#888) 84%,white 16%) 0%,var(--solid,#888) 42%,color-mix(in srgb,var(--solid,#888) 22%,black 78%) 100%)}
+.path .node-locked .node-glass{background:radial-gradient(105% 105% at 42% 44%,color-mix(in srgb,var(--solid,#888) 72%,white 10%) 0%,color-mix(in srgb,var(--solid,#888) 82%,black 18%) 42%,color-mix(in srgb,var(--solid,#888) 16%,black 84%) 100%)}
+.path .node-done .node-glass{background:radial-gradient(105% 105% at 42% 44%,color-mix(in srgb,var(--solid,#888) 80%,white 24%) 0%,var(--solid,#888) 42%,color-mix(in srgb,var(--solid,#888) 30%,black 70%) 100%)}
 </style>
 </head>
 <body>
@@ -476,12 +481,12 @@ function pathHtml() {
       const complete = cDone === chunk.length;
       const isCurrent = !complete && !currentFound;
       if (isCurrent) currentFound = true;
-      const plate = colorForGlobal(globalIdx++, cur).grad;
+      const plateC = colorForGlobal(globalIdx++, cur); const plate = plateC.grad;
       const ic = complete ? "check" : isCurrent ? "star" : "book";
       const cls = complete ? "node-done" : isCurrent ? "node-current" : "node-locked";
       h += '<div class="path-node" style="transform:translateX(' + offsets[ci % offsets.length] + 'px)">' +
         (isCurrent ? '<span class="glass start-pill" ' + tinted(accent().grad) + '>شروع کن</span>' : '') +
-        '<button type="button" class="node-wrap ' + cls + '" style="--plate:' + plate + '" data-act="chunk" data-lesson="' + lesson.n + '" data-chunk="' + ci + '" aria-label="درس ' + lesson.n + ' بخش ' + (ci+1) + '، ' + cDone + ' از ' + chunk.length + ' لغت">' +
+        '<button type="button" class="node-wrap ' + cls + '" style="--plate:' + plate + ';--solid:' + plateC.solid + '" data-act="chunk" data-lesson="' + lesson.n + '" data-chunk="' + ci + '" aria-label="درس ' + lesson.n + ' بخش ' + (ci+1) + '، ' + cDone + ' از ' + chunk.length + ' لغت">' +
           '<span class="node-plate" style="background:' + plate + '" aria-hidden="true"></span><span class="node-glass">' + icon(ic,34) + '</span></button>' +
         '<span class="node-label">' + cDone + '/' + chunk.length + '</span></div>';
     });
