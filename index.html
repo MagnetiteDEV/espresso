@@ -493,11 +493,11 @@ function pathHtml() {
       const complete = cDone === chunk.length;
       const isCurrent = !complete && !currentFound;
       if (isCurrent) currentFound = true;
-      const plateC = colorForGlobal(globalIdx++, cur); const plate = plateC.grad;
+      globalIdx++; const plateC = lessonColor(li, cur); const plate = plateC.grad;
       const ic = complete ? "check" : isCurrent ? "star" : "book";
       const cls = complete ? "node-done" : isCurrent ? "node-current" : "node-locked";
       h += '<div class="path-node" style="transform:translateX(' + offsets[ci % offsets.length] + 'px)">' +
-        (isCurrent ? '<span class="glass start-pill" ' + tinted(accent().grad) + '>شروع کن</span>' : '') +
+        (isCurrent ? '<span class="glass start-pill" ' + tinted(lessonColor(li, cur).grad) + '>شروع کن</span>' : '') +
         '<button type="button" class="node-wrap ' + cls + '" style="--plate:' + plate + ';--solid:' + plateC.solid + '" data-act="chunk" data-lesson="' + lesson.n + '" data-chunk="' + ci + '" aria-label="درس ' + lesson.n + ' بخش ' + (ci+1) + '، ' + cDone + ' از ' + chunk.length + ' لغت">' +
           '<span class="node-plate" style="background:' + plate + '" aria-hidden="true"></span><span class="node-glass">' + icon(ic,34) + '</span></button>' +
         '<span class="node-label">' + cDone + '/' + chunk.length + '</span></div>';
