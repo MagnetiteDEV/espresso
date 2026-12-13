@@ -7,6 +7,6 @@ Persian Italian-learning PWA based on **Nuovo Espresso** 1–6 (A1–C2): vocabu
 - Grammar tab has a level selector (A1–C2); A2–C2 topics can be marked as read, progress is tracked per book, and every lesson has a grammar exercise (one question per topic, 263 questions for A2–C2, with Persian explanations and best-score tracking).
 - Female Italian TTS (rate 0.9), quiz, search, daily goal.
 - Progress is saved on-device (localStorage, persistent-storage requested) with export/import backup.
-- Path tiles: one colour per book (A1 green … C2 red), light to dark across lessons, glossy with sheen on the current tile.
+- Path tiles: glossy with sheen and white ring on the current tile, original multicolour palette.
 
 Live: enable GitHub Pages (Settings → Pages → Deploy from branch → main, root) to serve it.
