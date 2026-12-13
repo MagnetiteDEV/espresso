@@ -53,15 +53,15 @@ main{padding:16px 0 150px}
 .node-wrap{position:relative;width:82px;height:82px;flex-shrink:0;display:block}
 .node-plate{position:absolute;inset:2px;border-radius:25px;transform:rotate(24deg) translate(9px,-9px);opacity:.98;box-shadow:0 18px 34px rgba(0,0,0,.6)}
 .node-glass{position:absolute;inset:0;border-radius:25px;display:flex;align-items:center;justify-content:center;color:#fff;
- background:radial-gradient(120% 120% at 72% 38%,rgba(255,255,255,.16) 0%,rgba(0,0,0,.06) 45%,rgba(0,0,0,.52) 100%),var(--plate,linear-gradient(135deg,hsl(250,6%,46%),hsl(250,8%,22%)));
+ background:radial-gradient(115% 115% at 38% 42%,rgba(255,255,255,.22) 0%,rgba(0,0,0,.05) 45%,rgba(0,0,0,.62) 100%),var(--plate,linear-gradient(135deg,hsl(250,6%,46%),hsl(250,8%,22%)));
  -webkit-backdrop-filter:blur(13px) saturate(150%);backdrop-filter:blur(13px) saturate(150%);
  border:1px solid rgba(255,255,255,.38);
  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -14px 22px rgba(0,0,0,.34),inset 12px 0 20px rgba(255,255,255,.06),inset -10px 0 18px rgba(255,255,255,.10),0 16px 32px rgba(0,0,0,.55);
  transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 button.node-wrap:active .node-glass{transform:scale(.92)}
 .node-locked .node-plate{opacity:.82;filter:saturate(.88)}
-.node-locked .node-glass{background:radial-gradient(120% 120% at 72% 38%,rgba(255,255,255,.10) 0%,rgba(0,0,0,.22) 48%,rgba(0,0,0,.68) 100%),var(--plate)}
-.node-done .node-glass{background:radial-gradient(120% 120% at 72% 38%,rgba(255,255,255,.20) 0%,rgba(0,0,0,.02) 45%,rgba(0,0,0,.45) 100%),var(--plate)}
+.node-locked .node-glass{background:radial-gradient(115% 115% at 38% 42%,rgba(255,255,255,.14) 0%,rgba(0,0,0,.22) 48%,rgba(0,0,0,.74) 100%),var(--plate)}
+.node-done .node-glass{background:radial-gradient(115% 115% at 38% 42%,rgba(255,255,255,.26) 0%,rgba(0,0,0,.02) 45%,rgba(0,0,0,.55) 100%),var(--plate)}
 @keyframes glowpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
 .node-current .node-glass{animation:glowpulse 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.node-current .node-glass{animation:none}.glass-btn,.node-glass{transition:none}}
@@ -74,8 +74,8 @@ button.node-wrap:active .node-glass{transform:scale(.92)}
 .lesson-actions button{flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font-size:16px;font-weight:700}
 .path{display:flex;flex-direction:column;align-items:center;gap:24px;padding:32px 0}
 .path .node-wrap{width:100px;height:100px}
-.path .node-plate{inset:3px;border-radius:36px;transform:rotate(24deg) translate(12px,-12px);box-shadow:0 24px 44px rgba(0,0,0,.65)}
-.path .node-glass{border-radius:36px;border-width:1.5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -20px 30px rgba(0,0,0,.36),inset 16px 0 26px rgba(255,255,255,.07),inset -12px 0 22px rgba(255,255,255,.12),0 22px 44px rgba(0,0,0,.6)}
+.path .node-plate{inset:2px;border-radius:42px;transform:rotate(16deg) translate(16px,-8px);box-shadow:0 24px 44px rgba(0,0,0,.6)}
+.path .node-glass{border-radius:42px;border-width:1px;border-color:rgba(255,255,255,.22);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -20px 30px rgba(0,0,0,.36),inset 16px 0 26px rgba(255,255,255,.07),inset -12px 0 22px rgba(255,255,255,.12),0 22px 44px rgba(0,0,0,.6)}
 .path .node-glass svg{width:42px;height:42px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
 .path .node-current{transform:scale(1.07)}
 .path .node-current .node-glass{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -20px 30px rgba(0,0,0,.34),0 26px 52px rgba(0,0,0,.65),0 0 34px rgba(255,255,255,.18)}
